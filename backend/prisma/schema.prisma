@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             Int           @id @default(autoincrement())
+  email          String        @unique
+  password       String
+  fullName       String?
+  avatar         String?
+  createdAt      DateTime      @default(now())
+  role           Role          @default(USER)
+  address        String?
+  membershipTier String?
+  phone          String?
+  point          Int           @default(0)
+  updatedAt      DateTime      @updatedAt
+
+  bookings       BookingTour[]
+  reviews        ReviewTour[]
+  tours          Tour[]        @relation("AgentTours")
+  requests       TourRequest[]
+  agentRequests  AgentRequest[]
+}
+
+model Destination {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  image       String?
+
+  tours       Tour[]
+}
+
+model AgentRequest {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  company   String
+  phone     String
+  message   String?
+  status    RequestStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Tour {
+  id            Int            @id @default(autoincrement())
+  name          String
+  description   String?
+  price         Float
+  image         String?
+  createdAt     DateTime       @default(now())
+  startDate     DateTime
+  slot          Int?
+  duration      String?
+
+  destinationId Int
+  destination   Destination    @relation(fields: [destinationId], references: [id])
+
+  agentId       Int
+  agent         User           @relation("AgentTours", fields: [agentId], references: [id])
+
+  status        TourStatus     @default(OPEN)
+
+  bookings      BookingTour[]
+  reviews       ReviewTour[]
+  categories    TourCategory[]
+
+  images        TourImage[]     // 👈 nhiều ảnh
+  itineraries   Itinerary[]     // 👈 lịch trình
+}
+
+model TourImage {
+  id     Int   @id @default(autoincrement())
+  url    String
+  tourId Int
+
+  tour   Tour  @relation(fields: [tourId], references: [id], onDelete: Cascade)
+}
+
+model Itinerary {
+  id       Int   @id @default(autoincrement())
+  day      Int
+  title    String
+  content  String
+  tourId   Int
+
+  tour     Tour  @relation(fields: [tourId], references: [id], onDelete: Cascade)
+}
+
+model Category {
+  id          Int            @id @default(autoincrement())
+  name        String
+  description String?
+
+  tours       TourCategory[]
+}
+
+model TourCategory {
+  id         Int      @id @default(autoincrement())
+  tourId     Int
+  categoryId Int
+
+  category   Category @relation(fields: [categoryId], references: [id])
+  tour       Tour     @relation(fields: [tourId], references: [id])
+}
+
+model BookingTour {
+  id          Int      @id @default(autoincrement())
+  tourId      Int
+  userId      Int
+  bookingDate DateTime @default(now())
+  guestCount  Int
+  totalPrice  Float
+  tripDate    DateTime
+  status      BookingStatus @default(PENDING)
+
+  tour        Tour     @relation(fields: [tourId], references: [id])
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model ReviewTour {
+  id        Int      @id @default(autoincrement())
+  tourId    Int
+  userId    Int
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  tour      Tour @relation(fields: [tourId], references: [id])
+  user      User @relation(fields: [userId], references: [id])
+}
+
+model TourRequest {
+  id          Int           @id @default(autoincrement())
+  userId      Int
+  destination String
+  people      Int
+  budget      Float
+  startDate   DateTime
+  endDate     DateTime
+  note        String?
+  status      RequestStatus @default(PENDING)
+
+  user        User @relation(fields: [userId], references: [id])
+}
+
+enum Role {
+  USER
+  AGENT
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+enum TourStatus {
+  OPEN
+  FULL
+  CLOSED
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}

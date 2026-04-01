@@ -1,0 +1,102 @@
+import { DashboardService } from './dashboard.service';
+export declare class DashboardController {
+    private readonly dashboardService;
+    constructor(dashboardService: DashboardService);
+    getOverview(): Promise<{
+        totalUsers: number;
+        totalAgents: number;
+        totalTours: number;
+        totalBookings: number;
+        totalRevenue: number;
+        recentBookings: ({
+            user: {
+                email: string;
+                fullName: string | null;
+            };
+            tour: {
+                name: string;
+                price: number;
+            };
+        } & {
+            id: number;
+            status: import("@prisma/client").$Enums.BookingStatus;
+            bookingDate: Date;
+            guestCount: number;
+            totalPrice: number;
+            tripDate: Date;
+            tourId: number;
+            userId: number;
+        })[];
+        recentTours: ({
+            destination: {
+                id: number;
+                name: string;
+                description: string | null;
+                image: string | null;
+            };
+            agent: {
+                fullName: string | null;
+            };
+        } & {
+            id: number;
+            createdAt: Date;
+            name: string;
+            description: string | null;
+            image: string | null;
+            price: number;
+            startDate: Date;
+            slot: number | null;
+            duration: string | null;
+            status: import("@prisma/client").$Enums.TourStatus;
+            destinationId: number;
+            agentId: number;
+        })[];
+    }>;
+    getAgentDashboard(req: any): Promise<{
+        totalTours: number;
+        totalBookings: number;
+        pendingBookings: number;
+        confirmedBookings: number;
+        cancelledBookings: number;
+        totalRevenue: number;
+        recentBookings: ({
+            user: {
+                id: number;
+                email: string;
+                password: string;
+                fullName: string | null;
+                avatar: string | null;
+                createdAt: Date;
+                role: import("@prisma/client").$Enums.Role;
+                address: string | null;
+                membershipTier: string | null;
+                phone: string | null;
+                point: number;
+                updatedAt: Date;
+            };
+            tour: {
+                id: number;
+                createdAt: Date;
+                name: string;
+                description: string | null;
+                image: string | null;
+                price: number;
+                startDate: Date;
+                slot: number | null;
+                duration: string | null;
+                status: import("@prisma/client").$Enums.TourStatus;
+                destinationId: number;
+                agentId: number;
+            };
+        } & {
+            id: number;
+            status: import("@prisma/client").$Enums.BookingStatus;
+            bookingDate: Date;
+            guestCount: number;
+            totalPrice: number;
+            tripDate: Date;
+            tourId: number;
+            userId: number;
+        })[];
+    }>;
+}
