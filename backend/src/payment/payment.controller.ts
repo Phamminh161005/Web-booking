@@ -25,7 +25,7 @@ class CreatePaymentDto {
     example: 1,
     description: 'ID của Đơn đặt tour cần thanh toán',
   })
-  bookingId: number;
+  bookingId!: number;
 }
 
 @ApiTags('Payment (Thanh toán VNPay)')
