@@ -5,7 +5,7 @@ export class ChangePasswordDto {
   @ApiProperty({ example: 'MatKhauCu123', description: 'Mật khẩu hiện tại' })
   @IsNotEmpty({ message: 'Vui lòng nhập mật khẩu cũ' })
   @IsString()
-  oldPassword: string;
+  oldPassword!: string;
 
   @ApiProperty({
     example: 'MatKhauMoi456',
@@ -14,5 +14,5 @@ export class ChangePasswordDto {
   @IsNotEmpty({ message: 'Vui lòng nhập mật khẩu mới' })
   @IsString()
   @MinLength(6, { message: 'Mật khẩu mới phải có ít nhất 6 ký tự' })
-  newPassword: string;
+  newPassword!: string;
 }
