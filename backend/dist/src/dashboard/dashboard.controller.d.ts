@@ -51,6 +51,19 @@ export declare class DashboardController {
             destinationId: number;
             agentId: number;
         })[];
+        bookingStatusCounts: (import("@prisma/client").Prisma.PickEnumerable<import("@prisma/client").Prisma.BookingTourGroupByOutputType, "status"[]> & {
+            _count: {
+                _all: number;
+            };
+        })[];
+        monthlyRevenue: {
+            month: string;
+            revenue: number;
+        }[];
+        topDestinations: {
+            name: string;
+            bookings: number;
+        }[];
     }>;
     getAgentDashboard(req: any): Promise<{
         totalTours: number;

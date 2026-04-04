@@ -1,9 +1,11 @@
+/* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -61,8 +63,9 @@ export class TourService {
   // 2. FIND ALL (FILTER + PAGINATION)
   // ---------------------------------------------------------
   async findAll(query: FilterTourDto) {
-    const page = query.page || 1;
-    const itemsPerPage = query.itemsPerPage || 10;
+    const page = Number(query.page) > 0 ? Number(query.page) : 1;
+    const itemsPerPage =
+      Number(query.itemsPerPage) > 0 ? Number(query.itemsPerPage) : 10;
     const skip = (page - 1) * itemsPerPage;
 
     const where: Prisma.TourWhereInput = {};
@@ -77,14 +80,14 @@ export class TourService {
 
     // destination
     if (query.destinationId) {
-      where.destinationId = query.destinationId;
+      where.destinationId = Number(query.destinationId);
     }
 
     // category
     if (query.categoryId) {
       where.categories = {
         some: {
-          categoryId: query.categoryId,
+          categoryId: Number(query.categoryId),
         },
       };
     }
@@ -92,8 +95,8 @@ export class TourService {
     // 🔥 filter giá
     if (query.minPrice || query.maxPrice) {
       where.price = {
-        gte: query.minPrice,
-        lte: query.maxPrice,
+        gte: query.minPrice ? Number(query.minPrice) : undefined,
+        lte: query.maxPrice ? Number(query.maxPrice) : undefined,
       };
     }
 
@@ -113,6 +116,7 @@ export class TourService {
           destination: true,
           categories: { include: { category: true } },
           images: true,
+          bookings: true,
         },
       }),
     ]);
@@ -152,16 +156,49 @@ export class TourService {
   // 4. DELETE TOUR (CHECK QUYỀN)
   // ---------------------------------------------------------
   async remove(id: number, user: any) {
-    const tour = await this.findOne(id);
-
-    // 🔥 agent chỉ được xóa tour của mình
-    if (user.role === 'AGENT' && tour.agentId !== user.id) {
-      throw new ForbiddenException('Không có quyền xóa tour này');
-    }
-
-    return this.prisma.tour.delete({
+    // 1. Kiểm tra tour có tồn tại không
+    const tour = await this.prisma.tour.findUnique({
       where: { id },
     });
+
+    if (!tour) {
+      throw new NotFoundException(`Không tìm thấy tour với ID ${id}`);
+    }
+
+    // 2. Kiểm tra quyền (Nếu là AGENT thì chỉ được xóa tour của chính mình)
+    if (user.role === 'AGENT' && tour.agentId !== user.id) {
+      throw new ForbiddenException(
+        'Bạn không có quyền xóa tour của người khác',
+      );
+    }
+
+    try {
+      // 3. Xóa tất cả các bảng "con" có chứa ID của tour này trước
+      // Dùng $transaction để đảm bảo nếu một cái lỗi thì không xóa cái nào cả
+      return await this.prisma.$transaction(async (tx) => {
+        // Xóa ảnh phụ
+        await tx.tourImage.deleteMany({ where: { tourId: id } });
+
+        // Xóa lịch trình
+        await tx.itinerary.deleteMany({ where: { tourId: id } });
+
+        // Xóa liên kết danh mục
+        await tx.tourCategory.deleteMany({ where: { tourId: id } });
+
+        // Nếu có bảng Review hoặc Booking, bạn cũng phải xử lý hoặc chặn xóa nếu đã có khách đặt
+        // await tx.review.deleteMany({ where: { tourId: id } });
+
+        // 4. Cuối cùng mới xóa Tour chính
+        return await tx.tour.delete({
+          where: { id },
+        });
+      });
+    } catch (error) {
+      console.error('LỖI KHI XÓA TOUR:', error);
+      throw new InternalServerErrorException(
+        'Không thể xóa tour do có ràng buộc dữ liệu hoặc lỗi hệ thống.',
+      );
+    }
   }
 
   // ---------------------------------------------------------

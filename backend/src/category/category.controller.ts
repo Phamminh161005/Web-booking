@@ -21,7 +21,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 
-// @Controller('categories') nghĩa là đường dẫn gốc sẽ là: http://localhost:3000/categories
+// @Controller('categories') nghĩa là đường dẫn gốc sẽ là: http://localhost:5000/categories
 @ApiTags('Category (Quản lý Danh mục Tour)')
 @Controller('categories')
 export class CategoryController {

@@ -4,31 +4,31 @@ export declare class CategoryController {
     private readonly categoryService;
     constructor(categoryService: CategoryService);
     create(createCategoryDto: CreateCategoryDto): Promise<{
-        id: number;
         name: string;
         description: string | null;
+        id: number;
     }>;
     findAll(): Promise<{
-        id: number;
         name: string;
         description: string | null;
+        id: number;
     }[]>;
     findOne(id: number): Promise<{
-        id: number;
         name: string;
         description: string | null;
+        id: number;
     }>;
     update(id: number, updateData: {
         name?: string;
         description?: string;
     }): Promise<{
-        id: number;
         name: string;
         description: string | null;
+        id: number;
     }>;
     remove(id: number): Promise<{
-        id: number;
         name: string;
         description: string | null;
+        id: number;
     }>;
 }

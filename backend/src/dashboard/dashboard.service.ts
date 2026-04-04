@@ -74,6 +74,88 @@ export class DashboardService {
       },
     });
 
+    const bookingStatusCounts = await this.prisma.bookingTour.groupBy({
+      by: ['status'],
+      _count: { _all: true },
+    });
+
+    const now = new Date();
+    const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+
+    const bookingsInLastSixMonths = await this.prisma.bookingTour.findMany({
+      where: {
+        status: 'CONFIRMED',
+        bookingDate: {
+          gte: sixMonthsAgo,
+        },
+      },
+      select: {
+        bookingDate: true,
+        totalPrice: true,
+      },
+    });
+
+    const revenueByMonthMap = new Map<string, number>();
+    for (let i = 5; i >= 0; i--) {
+      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
+        2,
+        '0',
+      )}`;
+      revenueByMonthMap.set(key, 0);
+    }
+
+    bookingsInLastSixMonths.forEach((booking) => {
+      const key = `${booking.bookingDate.getFullYear()}-${String(
+        booking.bookingDate.getMonth() + 1,
+      ).padStart(2, '0')}`;
+      if (!revenueByMonthMap.has(key)) return;
+      revenueByMonthMap.set(
+        key,
+        (revenueByMonthMap.get(key) || 0) + booking.totalPrice,
+      );
+    });
+
+    const monthlyRevenue = Array.from(revenueByMonthMap.entries()).map(
+      ([month, revenue]) => ({ month, revenue }),
+    );
+
+    const destinationBookings = await this.prisma.bookingTour.groupBy({
+      by: ['tourId'],
+      _count: { _all: true },
+    });
+
+    const topTourIds = destinationBookings.map((item) => item.tourId);
+    const tours = topTourIds.length
+      ? await this.prisma.tour.findMany({
+          where: { id: { in: topTourIds } },
+          select: {
+            id: true,
+            destination: { select: { name: true } },
+          },
+        })
+      : [];
+
+    const tourMap = new Map<number, string>();
+    tours.forEach((tour) => {
+      tourMap.set(tour.id, tour.destination.name);
+    });
+
+    const destinationCountMap = new Map<string, number>();
+    destinationBookings.forEach((item) => {
+      const destinationName = tourMap.get(item.tourId);
+      if (!destinationName) return;
+      destinationCountMap.set(
+        destinationName,
+        (destinationCountMap.get(destinationName) || 0) + item._count._all,
+      );
+    });
+
+    const topDestinations = Array.from(destinationCountMap.entries())
+      .map(([name, bookings]) => ({ name, bookings }))
+      .sort((a, b) => b.bookings - a.bookings)
+      .slice(0, 5);
+
     return {
       totalUsers,
       totalAgents,
@@ -82,6 +164,9 @@ export class DashboardService {
       totalRevenue,
       recentBookings,
       recentTours,
+      bookingStatusCounts,
+      monthlyRevenue,
+      topDestinations,
     };
   }
 

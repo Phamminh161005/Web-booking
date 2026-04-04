@@ -14,6 +14,7 @@ import { CategoryModule } from './category/category.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { TourModule } from './tour/tour.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { TourRequestModule } from './tour-request/tour-request.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { ReviewsModule } from './reviews/reviews.module';
     CategoryModule,
     PaymentModule,
     DashboardModule,
+    TourRequestModule,
   ],
   controllers: [AppController],
   providers: [AppService],

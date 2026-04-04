@@ -72,6 +72,9 @@ async function main() {
     const trekking = await prisma.category.create({
         data: { name: 'Trekking' },
     });
+    const hiking = await prisma.category.create({
+        data: { name: 'Hiking' },
+    });
     const camping = await prisma.category.create({
         data: { name: 'Camping' },
     });
@@ -80,6 +83,9 @@ async function main() {
     });
     const adventure = await prisma.category.create({
         data: { name: 'Khám phá' },
+    });
+    const cultural = await prisma.category.create({
+        data: { name: 'Văn hóa' },
     });
     const tours = await Promise.all([
         prisma.tour.create({
@@ -93,6 +99,9 @@ async function main() {
                 duration: '2N1Đ',
                 destinationId: sapa.id,
                 agentId: agent.id,
+                categories: {
+                    create: [{ category: { connect: { id: trekking.id } } }],
+                },
             },
         }),
         prisma.tour.create({
@@ -106,6 +115,9 @@ async function main() {
                 duration: '2N1Đ',
                 destinationId: sapa.id,
                 agentId: agent.id,
+                categories: {
+                    create: [{ category: { connect: { id: sanmay.id } } }],
+                },
             },
         }),
         prisma.tour.create({
@@ -119,6 +131,9 @@ async function main() {
                 duration: '1N',
                 destinationId: hanoi.id,
                 agentId: agent.id,
+                categories: {
+                    create: [{ category: { connect: { id: camping.id } } }],
+                },
             },
         }),
         prisma.tour.create({
@@ -132,6 +147,9 @@ async function main() {
                 duration: '3N2Đ',
                 destinationId: hagiang.id,
                 agentId: agent.id,
+                categories: {
+                    create: [{ category: { connect: { id: hiking.id } } }],
+                },
             },
         }),
         prisma.tour.create({
@@ -145,6 +163,9 @@ async function main() {
                 duration: '1N',
                 destinationId: halong.id,
                 agentId: agent.id,
+                categories: {
+                    create: [{ category: { connect: { id: cultural.id } } }],
+                },
             },
         }),
         prisma.tour.create({
@@ -158,6 +179,9 @@ async function main() {
                 duration: '2N1Đ',
                 destinationId: sapa.id,
                 agentId: agent.id,
+                categories: {
+                    create: [{ category: { connect: { id: trekking.id } } }],
+                },
             },
         }),
         prisma.tour.create({
@@ -171,6 +195,9 @@ async function main() {
                 duration: '3N2Đ',
                 destinationId: hagiang.id,
                 agentId: agent.id,
+                categories: {
+                    create: [{ category: { connect: { id: adventure.id } } }],
+                },
             },
         }),
         prisma.tour.create({
@@ -184,6 +211,9 @@ async function main() {
                 duration: '1N',
                 destinationId: hanoi.id,
                 agentId: agent.id,
+                categories: {
+                    create: [{ category: { connect: { id: trekking.id } } }],
+                },
             },
         }),
         prisma.tour.create({
@@ -197,6 +227,9 @@ async function main() {
                 duration: '2N1Đ',
                 destinationId: hagiang.id,
                 agentId: agent.id,
+                categories: {
+                    create: [{ category: { connect: { id: adventure.id } } }],
+                },
             },
         }),
         prisma.tour.create({
@@ -210,6 +243,9 @@ async function main() {
                 duration: '2N1Đ',
                 destinationId: sapa.id,
                 agentId: agent.id,
+                categories: {
+                    create: [{ category: { connect: { id: adventure.id } } }],
+                },
             },
         }),
     ]);

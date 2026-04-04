@@ -50,8 +50,8 @@ let TourService = class TourService {
         });
     }
     async findAll(query) {
-        const page = query.page || 1;
-        const itemsPerPage = query.itemsPerPage || 10;
+        const page = Number(query.page) > 0 ? Number(query.page) : 1;
+        const itemsPerPage = Number(query.itemsPerPage) > 0 ? Number(query.itemsPerPage) : 10;
         const skip = (page - 1) * itemsPerPage;
         const where = {};
         if (query.search) {
@@ -61,19 +61,19 @@ let TourService = class TourService {
             };
         }
         if (query.destinationId) {
-            where.destinationId = query.destinationId;
+            where.destinationId = Number(query.destinationId);
         }
         if (query.categoryId) {
             where.categories = {
                 some: {
-                    categoryId: query.categoryId,
+                    categoryId: Number(query.categoryId),
                 },
             };
         }
         if (query.minPrice || query.maxPrice) {
             where.price = {
-                gte: query.minPrice,
-                lte: query.maxPrice,
+                gte: query.minPrice ? Number(query.minPrice) : undefined,
+                lte: query.maxPrice ? Number(query.maxPrice) : undefined,
             };
         }
         if (query.status) {
@@ -90,6 +90,7 @@ let TourService = class TourService {
                     destination: true,
                     categories: { include: { category: true } },
                     images: true,
+                    bookings: true,
                 },
             }),
         ]);
@@ -118,13 +119,29 @@ let TourService = class TourService {
         return tour;
     }
     async remove(id, user) {
-        const tour = await this.findOne(id);
-        if (user.role === 'AGENT' && tour.agentId !== user.id) {
-            throw new common_1.ForbiddenException('Không có quyền xóa tour này');
-        }
-        return this.prisma.tour.delete({
+        const tour = await this.prisma.tour.findUnique({
             where: { id },
         });
+        if (!tour) {
+            throw new common_1.NotFoundException(`Không tìm thấy tour với ID ${id}`);
+        }
+        if (user.role === 'AGENT' && tour.agentId !== user.id) {
+            throw new common_1.ForbiddenException('Bạn không có quyền xóa tour của người khác');
+        }
+        try {
+            return await this.prisma.$transaction(async (tx) => {
+                await tx.tourImage.deleteMany({ where: { tourId: id } });
+                await tx.itinerary.deleteMany({ where: { tourId: id } });
+                await tx.tourCategory.deleteMany({ where: { tourId: id } });
+                return await tx.tour.delete({
+                    where: { id },
+                });
+            });
+        }
+        catch (error) {
+            console.error('LỖI KHI XÓA TOUR:', error);
+            throw new common_1.InternalServerErrorException('Không thể xóa tour do có ràng buộc dữ liệu hoặc lỗi hệ thống.');
+        }
     }
     async update(id, updateTourDto, user) {
         const tour = await this.findOne(id);

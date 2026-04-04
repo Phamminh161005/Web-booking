@@ -83,6 +83,9 @@ async function main() {
   const trekking = await prisma.category.create({
     data: { name: 'Trekking' },
   });
+  const hiking = await prisma.category.create({
+    data: { name: 'Hiking' },
+  });
 
   const camping = await prisma.category.create({
     data: { name: 'Camping' },
@@ -94,6 +97,9 @@ async function main() {
 
   const adventure = await prisma.category.create({
     data: { name: 'Khám phá' },
+  });
+  const cultural = await prisma.category.create({
+    data: { name: 'Văn hóa' },
   });
 
   // ================= TOURS =================
@@ -110,6 +116,9 @@ async function main() {
         duration: '2N1Đ',
         destinationId: sapa.id,
         agentId: agent.id,
+        categories: {
+          create: [{ category: { connect: { id: trekking.id } } }],
+        },
       },
     }),
 
@@ -124,6 +133,9 @@ async function main() {
         duration: '2N1Đ',
         destinationId: sapa.id,
         agentId: agent.id,
+        categories: {
+          create: [{ category: { connect: { id: sanmay.id } } }],
+        },
       },
     }),
 
@@ -138,6 +150,9 @@ async function main() {
         duration: '1N',
         destinationId: hanoi.id,
         agentId: agent.id,
+        categories: {
+          create: [{ category: { connect: { id: camping.id } } }],
+        },
       },
     }),
 
@@ -152,6 +167,9 @@ async function main() {
         duration: '3N2Đ',
         destinationId: hagiang.id,
         agentId: agent.id,
+        categories: {
+          create: [{ category: { connect: { id: hiking.id } } }],
+        },
       },
     }),
 
@@ -166,6 +184,9 @@ async function main() {
         duration: '1N',
         destinationId: halong.id,
         agentId: agent.id,
+        categories: {
+          create: [{ category: { connect: { id: cultural.id } } }],
+        },
       },
     }),
 
@@ -180,6 +201,9 @@ async function main() {
         duration: '2N1Đ',
         destinationId: sapa.id,
         agentId: agent.id,
+        categories: {
+          create: [{ category: { connect: { id: trekking.id } } }],
+        },
       },
     }),
 
@@ -194,6 +218,9 @@ async function main() {
         duration: '3N2Đ',
         destinationId: hagiang.id,
         agentId: agent.id,
+        categories: {
+          create: [{ category: { connect: { id: adventure.id } } }],
+        },
       },
     }),
 
@@ -208,6 +235,9 @@ async function main() {
         duration: '1N',
         destinationId: hanoi.id,
         agentId: agent.id,
+        categories: {
+          create: [{ category: { connect: { id: trekking.id } } }],
+        },
       },
     }),
 
@@ -222,6 +252,9 @@ async function main() {
         duration: '2N1Đ',
         destinationId: hagiang.id,
         agentId: agent.id,
+        categories: {
+          create: [{ category: { connect: { id: adventure.id } } }],
+        },
       },
     }),
 
@@ -236,6 +269,9 @@ async function main() {
         duration: '2N1Đ',
         destinationId: sapa.id,
         agentId: agent.id,
+        categories: {
+          create: [{ category: { connect: { id: adventure.id } } }],
+        },
       },
     }),
   ]);

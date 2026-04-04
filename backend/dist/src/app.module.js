@@ -23,6 +23,7 @@ const category_module_1 = require("./category/category.module");
 const dashboard_module_1 = require("./dashboard/dashboard.module");
 const tour_module_1 = require("./tour/tour.module");
 const reviews_module_1 = require("./reviews/reviews.module");
+const tour_request_module_1 = require("./tour-request/tour-request.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -45,6 +46,7 @@ exports.AppModule = AppModule = __decorate([
             category_module_1.CategoryModule,
             payment_module_1.PaymentModule,
             dashboard_module_1.DashboardModule,
+            tour_request_module_1.TourRequestModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],
