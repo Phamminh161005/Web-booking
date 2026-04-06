@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
   Injectable,
   NotFoundException,
@@ -13,7 +14,27 @@ export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
   // ---------------------------------------------------------
-  // 1. LẤY THÔNG TIN HỒ SƠ (Loại bỏ mật khẩu trước khi trả về)
+  // 1. LẤY TẤT CẢ NGƯỜI DÙNG (Dành cho ADMIN)
+  // ---------------------------------------------------------
+  async findAll() {
+    return this.prisma.user.findMany({
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        avatar: true,
+        role: true,
+        createdAt: true,
+        phone: true,
+        status: true,
+        // Bảo mật: Không bao giờ trả về password ở đây
+      },
+    });
+  }
+
+  // ---------------------------------------------------------
+  // 2. LẤY THÔNG TIN HỒ SƠ CÁ NHÂN
   // ---------------------------------------------------------
   async getProfile(userId: number) {
     const user = await this.prisma.user.findUnique({
@@ -22,14 +43,12 @@ export class UsersService {
 
     if (!user) throw new NotFoundException('Không tìm thấy người dùng!');
 
-    // Kỹ thuật gỡ bỏ trường password để không bị lộ ra ngoài
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, ...safeUser } = user;
     return safeUser;
   }
 
   // ---------------------------------------------------------
-  // 2. CẬP NHẬT THÔNG TIN CƠ BẢN (Tên, Số điện thoại)
+  // 3. CẬP NHẬT THÔNG TIN CƠ BẢN
   // ---------------------------------------------------------
   async updateProfile(userId: number, dto: UpdateProfileDto) {
     const updatedUser = await this.prisma.user.update({
@@ -40,29 +59,24 @@ export class UsersService {
       },
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, ...safeUser } = updatedUser;
     return safeUser;
   }
 
   // ---------------------------------------------------------
-  // 3. ĐỔI MẬT KHẨU (Có xác thực mật khẩu cũ)
+  // 4. ĐỔI MẬT KHẨU
   // ---------------------------------------------------------
   async changePassword(userId: number, dto: ChangePasswordDto) {
-    // 1. Lấy thông tin user từ kho
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('Không tìm thấy người dùng!');
 
-    // 2. Kiểm tra mật khẩu cũ khách nhập có khớp với Database không
     const isMatch = await bcrypt.compare(dto.oldPassword, user.password);
     if (!isMatch) {
       throw new BadRequestException('Mật khẩu hiện tại không chính xác!');
     }
 
-    // 3. Nếu đúng, tiến hành "băm" mật khẩu mới
     const hashedNewPassword = await bcrypt.hash(dto.newPassword, 10);
 
-    // 4. Lưu mật khẩu mới vào kho
     await this.prisma.user.update({
       where: { id: userId },
       data: { password: hashedNewPassword },
@@ -72,7 +86,7 @@ export class UsersService {
   }
 
   // ---------------------------------------------------------
-  // 4. CẬP NHẬT ẢNH ĐẠI DIỆN (AVATAR)
+  // 5. CẬP NHẬT ẢNH ĐẠI DIỆN
   // ---------------------------------------------------------
   async updateAvatar(userId: number, imageUrl: string) {
     const updatedUser = await this.prisma.user.update({
@@ -80,7 +94,30 @@ export class UsersService {
       data: { avatar: imageUrl },
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { password, ...safeUser } = updatedUser;
+    return safeUser;
+  }
+  // ---------------------------------------------------------
+  // 6. CẬP NHẬT TRẠNG THÁI NGƯỜI DÙNG (ADMIN)
+  // ---------------------------------------------------------
+
+  async updateStatus(userId: number, status: 'ACTIVE' | 'BLOCKED') {
+    // 1. Kiểm tra user có tồn tại không
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('Không tìm thấy người dùng!');
+    }
+
+    // 2. Cập nhật trạng thái
+    const updatedUser = await this.prisma.user.update({
+      where: { id: userId },
+      data: { status },
+    });
+
+    // 3. Trả về dữ liệu an toàn
     const { password, ...safeUser } = updatedUser;
     return safeUser;
   }

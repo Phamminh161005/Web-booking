@@ -6,9 +6,9 @@ export declare class TourRequestService {
     constructor(prisma: PrismaService);
     create(userId: number, dto: CreateTourRequestDto): Promise<{
         id: number;
+        status: import("@prisma/client").$Enums.RequestStatus;
         destination: string;
         startDate: Date;
-        status: import("@prisma/client").$Enums.RequestStatus;
         userId: number;
         people: number;
         budget: number;
@@ -17,9 +17,9 @@ export declare class TourRequestService {
     }>;
     findMyRequests(userId: number): Promise<{
         id: number;
+        status: import("@prisma/client").$Enums.RequestStatus;
         destination: string;
         startDate: Date;
-        status: import("@prisma/client").$Enums.RequestStatus;
         userId: number;
         people: number;
         budget: number;
@@ -35,9 +35,9 @@ export declare class TourRequestService {
         };
     } & {
         id: number;
+        status: import("@prisma/client").$Enums.RequestStatus;
         destination: string;
         startDate: Date;
-        status: import("@prisma/client").$Enums.RequestStatus;
         userId: number;
         people: number;
         budget: number;
@@ -53,9 +53,9 @@ export declare class TourRequestService {
         };
     } & {
         id: number;
+        status: import("@prisma/client").$Enums.RequestStatus;
         destination: string;
         startDate: Date;
-        status: import("@prisma/client").$Enums.RequestStatus;
         userId: number;
         people: number;
         budget: number;
@@ -64,9 +64,9 @@ export declare class TourRequestService {
     })[]>;
     updateStatus(id: number, dto: UpdateTourRequestStatusDto): Promise<{
         id: number;
+        status: import("@prisma/client").$Enums.RequestStatus;
         destination: string;
         startDate: Date;
-        status: import("@prisma/client").$Enums.RequestStatus;
         userId: number;
         people: number;
         budget: number;

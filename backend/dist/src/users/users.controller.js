@@ -42,6 +42,12 @@ let UsersController = class UsersController {
         const imageUrl = `http://localhost:3000/uploads/${file.filename}`;
         return this.usersService.updateAvatar(req.user.id, imageUrl);
     }
+    async findAll() {
+        return this.usersService.findAll();
+    }
+    async updateStatus(id, status) {
+        return this.usersService.updateStatus(Number(id), status);
+    }
 };
 exports.UsersController = UsersController;
 __decorate([
@@ -98,6 +104,22 @@ __decorate([
     __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", void 0)
 ], UsersController.prototype, "uploadAvatar", null);
+__decorate([
+    (0, common_1.Get)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Lấy danh sách tất cả người dùng (Admin)' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], UsersController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Patch)(':id/status'),
+    (0, swagger_1.ApiOperation)({ summary: 'Cập nhật trạng thái người dùng (Admin)' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)('status')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], UsersController.prototype, "updateStatus", null);
 exports.UsersController = UsersController = __decorate([
     (0, swagger_1.ApiTags)('Users (Quản lý Hồ sơ Cá nhân)'),
     (0, swagger_1.ApiBearerAuth)('JWT-auth'),

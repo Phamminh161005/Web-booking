@@ -170,7 +170,7 @@ let BookingService = class BookingService {
             };
         });
     }
-    async findAllForStaff(userId, role) {
+    async findAllForStaff(userId, role, query) {
         if (role === client_1.Role.ADMIN) {
             return this.prisma.bookingTour.findMany({
                 include: {

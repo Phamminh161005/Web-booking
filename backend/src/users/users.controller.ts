@@ -14,6 +14,8 @@ import {
   UseInterceptors,
   UploadedFile,
   BadRequestException,
+  Patch,
+  Param,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UpdateProfileDto } from './dto/update-user.dto';
@@ -109,5 +111,23 @@ export class UsersController {
 
     // Chuyển link ảnh xuống Service để lưu vào DB
     return this.usersService.updateAvatar(req.user.id, imageUrl);
+  }
+  // ---------------------------------------------------------
+  // 5. LẤY TẤT CẢ NGƯỜI DÙNG (Dành cho ADMIN)
+  // ---------------------------------------------------------
+  @Get() // Đường dẫn sẽ là GET /api/v1/users
+  @ApiOperation({ summary: 'Lấy danh sách tất cả người dùng (Admin)' })
+  async findAll() {
+    return this.usersService.findAll();
+  }
+  // src/users/users.controller.ts
+
+  @Patch(':id/status')
+  @ApiOperation({ summary: 'Cập nhật trạng thái người dùng (Admin)' })
+  async updateStatus(
+    @Param('id') id: string,
+    @Body('status') status: 'ACTIVE' | 'BLOCKED',
+  ) {
+    return this.usersService.updateStatus(Number(id), status);
   }
 }

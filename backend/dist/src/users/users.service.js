@@ -51,6 +51,21 @@ let UsersService = class UsersService {
     constructor(prisma) {
         this.prisma = prisma;
     }
+    async findAll() {
+        return this.prisma.user.findMany({
+            orderBy: { createdAt: 'desc' },
+            select: {
+                id: true,
+                email: true,
+                fullName: true,
+                avatar: true,
+                role: true,
+                createdAt: true,
+                phone: true,
+                status: true,
+            },
+        });
+    }
     async getProfile(userId) {
         const user = await this.prisma.user.findUnique({
             where: { id: userId },
@@ -90,6 +105,20 @@ let UsersService = class UsersService {
         const updatedUser = await this.prisma.user.update({
             where: { id: userId },
             data: { avatar: imageUrl },
+        });
+        const { password, ...safeUser } = updatedUser;
+        return safeUser;
+    }
+    async updateStatus(userId, status) {
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+        });
+        if (!user) {
+            throw new common_1.NotFoundException('Không tìm thấy người dùng!');
+        }
+        const updatedUser = await this.prisma.user.update({
+            where: { id: userId },
+            data: { status },
         });
         const { password, ...safeUser } = updatedUser;
         return safeUser;

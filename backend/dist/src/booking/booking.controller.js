@@ -41,8 +41,8 @@ let BookingController = class BookingController {
     remove(req, id) {
         return this.bookingService.remove(id, req.user.id, req.user.role);
     }
-    findAllForStaff(req) {
-        return this.bookingService.findAllForStaff(req.user.id, req.user.role);
+    findAllForStaff(req, query) {
+        return this.bookingService.findAllForStaff(req.user.id, req.user.role, query);
     }
     updateStatus(req, id, body) {
         return this.bookingService.updateStatus(id, body.status, req.user.id, req.user.role);
@@ -110,12 +110,10 @@ __decorate([
 __decorate([
     (0, common_1.Get)('staff/all'),
     (0, roles_decorator_1.Roles)('ADMIN', 'AGENT'),
-    (0, swagger_1.ApiOperation)({
-        summary: 'Admin xem tất cả, Agent xem booking của tour mình',
-    }),
     __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Query)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", void 0)
 ], BookingController.prototype, "findAllForStaff", null);
 __decorate([

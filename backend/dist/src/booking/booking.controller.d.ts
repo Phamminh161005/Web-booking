@@ -19,10 +19,12 @@ export declare class BookingController {
             phone: string | null;
             point: number;
             updatedAt: Date;
+            status: import("@prisma/client").$Enums.UserStatus;
         };
         tour: {
             id: number;
             createdAt: Date;
+            status: import("@prisma/client").$Enums.TourStatus;
             name: string;
             description: string | null;
             image: string | null;
@@ -30,7 +32,6 @@ export declare class BookingController {
             startDate: Date;
             slot: number | null;
             duration: string | null;
-            status: import("@prisma/client").$Enums.TourStatus;
             destinationId: number;
             agentId: number;
         };
@@ -48,6 +49,7 @@ export declare class BookingController {
         tour: {
             id: number;
             createdAt: Date;
+            status: import("@prisma/client").$Enums.TourStatus;
             name: string;
             description: string | null;
             image: string | null;
@@ -55,7 +57,6 @@ export declare class BookingController {
             startDate: Date;
             slot: number | null;
             duration: string | null;
-            status: import("@prisma/client").$Enums.TourStatus;
             destinationId: number;
             agentId: number;
         };
@@ -83,10 +84,12 @@ export declare class BookingController {
             phone: string | null;
             point: number;
             updatedAt: Date;
+            status: import("@prisma/client").$Enums.UserStatus;
         };
         tour: {
             id: number;
             createdAt: Date;
+            status: import("@prisma/client").$Enums.TourStatus;
             name: string;
             description: string | null;
             image: string | null;
@@ -94,7 +97,6 @@ export declare class BookingController {
             startDate: Date;
             slot: number | null;
             duration: string | null;
-            status: import("@prisma/client").$Enums.TourStatus;
             destinationId: number;
             agentId: number;
         };
@@ -121,7 +123,7 @@ export declare class BookingController {
     remove(req: AuthRequest, id: number): Promise<{
         message: string;
     }>;
-    findAllForStaff(req: AuthRequest): Promise<({
+    findAllForStaff(req: AuthRequest, query: any): Promise<({
         user: {
             id: number;
             email: string;
@@ -135,10 +137,12 @@ export declare class BookingController {
             phone: string | null;
             point: number;
             updatedAt: Date;
+            status: import("@prisma/client").$Enums.UserStatus;
         };
         tour: {
             id: number;
             createdAt: Date;
+            status: import("@prisma/client").$Enums.TourStatus;
             name: string;
             description: string | null;
             image: string | null;
@@ -146,7 +150,6 @@ export declare class BookingController {
             startDate: Date;
             slot: number | null;
             duration: string | null;
-            status: import("@prisma/client").$Enums.TourStatus;
             destinationId: number;
             agentId: number;
         };

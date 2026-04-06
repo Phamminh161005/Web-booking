@@ -19,6 +19,7 @@ export declare class AuthService {
         phone: string | null;
         point: number;
         updatedAt: Date;
+        status: import("@prisma/client").$Enums.UserStatus;
     }>;
     login(body: LoginDto): Promise<{
         accessToken: string;

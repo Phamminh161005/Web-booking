@@ -6,7 +6,10 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
-
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+}
 model User {
   id             Int           @id @default(autoincrement())
   email          String        @unique
@@ -20,6 +23,8 @@ model User {
   phone          String?
   point          Int           @default(0)
   updatedAt      DateTime      @updatedAt
+
+  status         UserStatus    @default(ACTIVE)
 
   bookings       BookingTour[]
   reviews        ReviewTour[]
@@ -164,9 +169,11 @@ enum BookingStatus {
 }
 
 enum TourStatus {
-  OPEN
-  FULL
-  CLOSED
+  PENDING  // 👈 Thêm mới: Chờ duyệt
+  OPEN     // Đã duyệt & Hiển thị
+  REJECTED // 👈 Thêm mới: Bị từ chối
+  FULL     // Hết chỗ
+  CLOSED   // Đã đóng
 }
 
 enum RequestStatus {

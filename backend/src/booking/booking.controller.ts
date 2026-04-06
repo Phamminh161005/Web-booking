@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
@@ -12,6 +13,7 @@ import {
   ParseIntPipe,
   Put,
   Delete,
+  Query,
 } from '@nestjs/common';
 
 import { BookingService } from './booking.service';
@@ -113,13 +115,14 @@ export class BookingController {
 
   @Get('staff/all')
   @Roles('ADMIN', 'AGENT')
-  @ApiOperation({
-    summary: 'Admin xem tất cả, Agent xem booking của tour mình',
-  })
-  findAllForStaff(@Request() req: AuthRequest) {
+  findAllForStaff(
+    @Request() req: AuthRequest,
+    @Query() query: any, // Thêm dòng này để hứng status, date...
+  ) {
     return this.bookingService.findAllForStaff(
       req.user.id,
       req.user.role as any,
+      query, // Truyền query xuống Service để xử lý lọc trong Database
     );
   }
 
