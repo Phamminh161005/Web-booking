@@ -125,6 +125,7 @@ model BookingTour {
   totalPrice  Float
   tripDate    DateTime
   status      BookingStatus @default(PENDING)
+  payments Payment[]
 
   tour        Tour     @relation(fields: [tourId], references: [id])
   user        User     @relation(fields: [userId], references: [id])
@@ -180,4 +181,28 @@ enum RequestStatus {
   PENDING
   APPROVED
   REJECTED
+}
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+model Payment {
+  id        Int           @id @default(autoincrement())
+  bookingId Int
+  amount    Float // Số tiền giao dịch
+  method    String // VNPAY, MOMO, PAYPAL, CASH
+  status    PaymentStatus @default(PENDING)
+
+  // Lưu lại mã giao dịch của ngân hàng trả về (dùng để tra soát với VNPay)
+  transactionNo String?   @unique
+  bankCode      String? // Mã ngân hàng (VD: NCB, VCB)
+  payDate       DateTime? // Thời gian thực tế thanh toán thành công
+
+  createdAt DateTime @default(now())
+
+  booking BookingTour @relation(fields: [bookingId], references: [id])
+
+  @@index([bookingId])
 }

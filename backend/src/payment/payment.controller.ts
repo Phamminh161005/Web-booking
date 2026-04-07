@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 import {
@@ -8,6 +9,8 @@ import {
   UseGuards,
   Get,
   Query,
+  Request,
+  BadRequestException,
 } from '@nestjs/common';
 import { PaymentService } from './payment.service';
 import {
@@ -15,18 +18,11 @@ import {
   ApiOperation,
   ApiBearerAuth,
   ApiProperty,
+  ApiResponse,
 } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
-import type { Request } from 'express'; // <-- Thêm chữ "type" ở đây để chữa lỗi
-
-// Lớp phụ trợ nhỏ để hiển thị ô nhập liệu trên Swagger
-class CreatePaymentDto {
-  @ApiProperty({
-    example: 1,
-    description: 'ID của Đơn đặt tour cần thanh toán',
-  })
-  bookingId!: number;
-}
+import type { AuthRequest } from '../auth/interfaces/auth-request.interface';
+import { CreatePaymentDto } from './dto/create-payment.dto';
 
 @ApiTags('Payment (Thanh toán VNPay)')
 @Controller('payment')
@@ -34,27 +30,52 @@ export class PaymentController {
   constructor(private readonly paymentService: PaymentService) {}
 
   @Post('create-url')
-  @ApiBearerAuth('JWT-auth') // Yêu cầu đăng nhập
+  @ApiBearerAuth('JWT-auth')
   @UseGuards(AuthGuard('jwt'))
   @ApiOperation({ summary: 'Tạo đường link thanh toán VNPay' })
-  createPaymentUrl(@Body() dto: CreatePaymentDto, @Req() req: Request) {
-    // Tự động lấy địa chỉ IP của mạng máy tính khách hàng (VNPay bắt buộc phải có)
-    const ipAddr =
+  @ApiResponse({ status: 201, description: 'Tạo link thành công' })
+  @ApiResponse({
+    status: 400,
+    description: 'Dữ liệu đầu vào không hợp lệ hoặc Đơn hàng không khả dụng',
+  })
+  createPaymentUrl(@Body() dto: CreatePaymentDto, @Request() req: AuthRequest) {
+    let ipAddr =
       req.headers['x-forwarded-for'] ||
       req.socket.remoteAddress ||
       req.ip ||
       '127.0.0.1';
 
-    // Gọi sang thuật toán Service bạn vừa viết
+    // Nếu đi qua Proxy, IP có thể là 1 mảng (Array). Ta chỉ lấy cái IP đầu tiên thật của khách.
+    if (Array.isArray(ipAddr)) {
+      ipAddr = ipAddr[0];
+    } else if (typeof ipAddr === 'string' && ipAddr.includes(',')) {
+      ipAddr = ipAddr.split(',')[0];
+    }
+
+    if (typeof dto.bookingId !== 'number') {
+      throw new BadRequestException('bookingId is required');
+    }
+
     return this.paymentService.createPaymentUrl(
       dto.bookingId,
-      ipAddr as string,
+      req.user.id,
+      ipAddr,
     );
   }
+
   @Get('vnpay-return')
-  @ApiOperation({ summary: 'Trạm hứng kết quả trả về từ VNPay' })
+  @ApiOperation({ summary: 'Trạm hứng kết quả trả về từ VNPay (Return URL)' })
+  @ApiResponse({ status: 200, description: 'Xử lý giao dịch thành công' })
   vnpayReturn(@Query() query: Record<string, string>) {
-    // <-- Sửa chữ any ở đây
     return this.paymentService.vnpayReturn(query);
+  }
+
+  @Get('vnpay-ipn')
+  @ApiOperation({
+    summary: 'Webhook IPN: VNPAY gọi ngầm để chốt đơn (Bắt buộc)',
+  })
+  @ApiResponse({ status: 200, description: 'Đã nhận thông báo từ VNPAY' })
+  vnpayIpn(@Query() query: Record<string, string>) {
+    return this.paymentService.vnpayIpn(query);
   }
 }

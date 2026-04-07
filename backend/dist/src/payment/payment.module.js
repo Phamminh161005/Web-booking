@@ -8,10 +8,18 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaymentModule = void 0;
 const common_1 = require("@nestjs/common");
+const payment_service_1 = require("./payment.service");
+const payment_controller_1 = require("./payment.controller");
+const prisma_module_1 = require("../prisma/prisma.module");
+const vnpay_service_1 = require("./vnpay.service");
 let PaymentModule = class PaymentModule {
 };
 exports.PaymentModule = PaymentModule;
 exports.PaymentModule = PaymentModule = __decorate([
-    (0, common_1.Module)({})
+    (0, common_1.Module)({
+        imports: [prisma_module_1.PrismaModule],
+        controllers: [payment_controller_1.PaymentController],
+        providers: [payment_service_1.PaymentService, vnpay_service_1.VnpayService],
+    })
 ], PaymentModule);
 //# sourceMappingURL=payment.module.js.map

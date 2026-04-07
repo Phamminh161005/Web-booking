@@ -1,171 +1,155 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var PaymentService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaymentService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
-const crypto = __importStar(require("crypto"));
-const qs = __importStar(require("qs"));
-let PaymentService = class PaymentService {
+const vnpay_service_1 = require("./vnpay.service");
+const client_1 = require("@prisma/client");
+let PaymentService = PaymentService_1 = class PaymentService {
     prisma;
-    constructor(prisma) {
+    vnpayService;
+    logger = new common_1.Logger(PaymentService_1.name);
+    constructor(prisma, vnpayService) {
         this.prisma = prisma;
+        this.vnpayService = vnpayService;
     }
-    async createPaymentUrl(bookingId, ipAddr) {
-        const booking = await this.prisma.bookingTour.findUnique({
-            where: { id: bookingId },
+    async createPaymentUrl(bookingId, userId, ipAddr) {
+        const booking = await this.prisma.bookingTour.findFirst({
+            where: { id: bookingId, userId },
         });
         if (!booking) {
-            throw new common_1.BadRequestException('Không tìm thấy đơn đặt tour này!');
+            throw new common_1.NotFoundException('Không tìm thấy đơn đặt tour này!');
         }
-        if (booking.status !== 'PENDING') {
+        if (booking.status !== client_1.BookingStatus.PENDING) {
             throw new common_1.BadRequestException('Đơn hàng này không ở trạng thái chờ thanh toán!');
         }
-        const tmnCode = process.env.VNPAY_TMN_CODE || '';
-        const secretKey = process.env.VNPAY_HASH_SECRET || '';
-        const vnpUrl = process.env.VNPAY_URL || '';
-        const returnUrl = 'http://localhost:3000/payment/vnpay-return';
-        const date = new Date();
-        const utc = date.getTime() + date.getTimezoneOffset() * 60000;
-        const vnTime = new Date(utc + 3600000 * 7);
-        const pad = (n) => (n < 10 ? '0' + n : n.toString());
-        const createDate = `${vnTime.getFullYear()}${pad(vnTime.getMonth() + 1)}${pad(vnTime.getDate())}${pad(vnTime.getHours())}${pad(vnTime.getMinutes())}${pad(vnTime.getSeconds())}`;
-        const amount = booking.totalPrice * 100;
-        let vnp_Params = {};
-        vnp_Params['vnp_Version'] = '2.1.0';
-        vnp_Params['vnp_Command'] = 'pay';
-        vnp_Params['vnp_TmnCode'] = tmnCode;
-        vnp_Params['vnp_Locale'] = 'vn';
-        vnp_Params['vnp_CurrCode'] = 'VND';
-        vnp_Params['vnp_TxnRef'] = `${bookingId}-${createDate}`;
-        vnp_Params['vnp_OrderInfo'] = `Thanh toan don dat tour ma ${bookingId}`;
-        vnp_Params['vnp_OrderType'] = 'other';
-        vnp_Params['vnp_Amount'] = amount;
-        vnp_Params['vnp_ReturnUrl'] = returnUrl;
-        vnp_Params['vnp_IpAddr'] = ipAddr || '127.0.0.1';
-        vnp_Params['vnp_CreateDate'] = createDate;
-        vnp_Params = this.sortObject(vnp_Params);
-        const signData = qs.stringify(vnp_Params, { encode: false });
-        const hmac = crypto.createHmac('sha512', secretKey);
-        const signed = hmac.update(Buffer.from(signData, 'utf-8')).digest('hex');
-        vnp_Params['vnp_SecureHash'] = signed;
-        const paymentUrl = vnpUrl + '?' + qs.stringify(vnp_Params, { encode: false });
-        return {
-            message: 'Tạo link thanh toán thành công',
-            paymentUrl: paymentUrl,
-        };
-    }
-    sortObject(obj) {
-        const sorted = {};
-        const str = [];
-        let key;
-        for (key in obj) {
-            if (Object.prototype.hasOwnProperty.call(obj, key)) {
-                str.push(encodeURIComponent(key));
-            }
-        }
-        str.sort();
-        for (let i = 0; i < str.length; i++) {
-            const originalKey = decodeURIComponent(str[i]);
-            const val = obj[originalKey];
-            sorted[str[i]] = encodeURIComponent(String(val)).replace(/%20/g, '+');
-        }
-        return sorted;
+        const paymentUrl = this.vnpayService.buildPaymentUrl(bookingId, booking.totalPrice, ipAddr);
+        return { message: 'Tạo link thanh toán thành công', paymentUrl };
     }
     async vnpayReturn(query) {
-        let vnpayParams = { ...query };
-        const secureHash = String(vnpayParams['vnp_SecureHash']);
-        delete vnpayParams['vnp_SecureHash'];
-        delete vnpayParams['vnp_SecureHashType'];
-        vnpayParams = this.sortObject(vnpayParams);
-        const secretKey = process.env.VNPAY_HASH_SECRET || '';
-        const signData = qs.stringify(vnpayParams, { encode: false });
-        const hmac = crypto.createHmac('sha512', secretKey);
-        const signed = hmac.update(Buffer.from(signData, 'utf-8')).digest('hex');
-        if (secureHash === signed) {
-            const txnRef = String(vnpayParams['vnp_TxnRef']);
-            const orderId = txnRef.split('-')[0];
-            const responseCode = String(vnpayParams['vnp_ResponseCode']);
-            const bookingId = Number(txnRef.split('-')[0]);
-            const amount = Number(vnpayParams['vnp_Amount']) / 100;
+        const result = this.vnpayService.verifyReturnUrl(query);
+        const orderIdNum = Number(result.orderId);
+        const booking = await this.prisma.bookingTour.findUnique({
+            where: { id: orderIdNum },
+            include: { user: true },
+        });
+        if (!booking) {
+            throw new common_1.BadRequestException('Đơn hàng không tồn tại trên hệ thống!');
+        }
+        if (result.isSuccess) {
+            if (booking.status === client_1.BookingStatus.CONFIRMED) {
+                this.logger.warn(`Đơn hàng #${orderIdNum} đã được thanh toán trước đó. Bỏ qua update.`);
+                return {
+                    message: 'Giao dịch thành công! Đơn hàng đã được xác nhận (Đã xử lý trước đó).',
+                    code: result.responseCode,
+                };
+            }
+            await this.confirmPayment(orderIdNum, booking, result);
+            this.logger.log(`[Return URL - Thành công] Booking #${orderIdNum} thanh toán ${booking.totalPrice} VND qua ${result.bankCode}.`);
+            return {
+                message: 'Giao dịch thành công! Đơn hàng đã được xác nhận.',
+                code: result.responseCode,
+            };
+        }
+        this.logger.warn(`[Return URL - Thất bại/Hủy] Booking #${orderIdNum} - Mã lỗi VNPAY: ${result.responseCode}`);
+        return {
+            message: 'Giao dịch thất bại hoặc bị khách hàng hủy.',
+            code: result.responseCode,
+        };
+    }
+    async vnpayIpn(query) {
+        try {
+            const result = this.vnpayService.verifyReturnUrl(query);
+            const orderIdNum = Number(result.orderId);
             const booking = await this.prisma.bookingTour.findUnique({
-                where: { id: bookingId },
+                where: { id: orderIdNum },
             });
             if (!booking) {
-                throw new common_1.BadRequestException('Booking không tồn tại');
+                this.logger.warn(`[IPN - Bất thường] VNPAY gọi webhook cho đơn hàng không tồn tại: #${orderIdNum}`);
+                return { RspCode: '01', Message: 'Order not found' };
             }
-            if (booking.totalPrice !== amount) {
-                throw new common_1.BadRequestException('Số tiền không hợp lệ!');
+            if (booking.status !== client_1.BookingStatus.PENDING) {
+                return { RspCode: '02', Message: 'Order already confirmed' };
             }
-            if (booking.status === 'CONFIRMED') {
-                return { message: 'Booking đã được thanh toán trước đó' };
-            }
-            if (responseCode === '00') {
-                await this.prisma.bookingTour.update({
-                    where: { id: Number(orderId) },
-                    data: { status: 'CONFIRMED' },
-                });
-                return {
-                    message: 'Giao dịch thành công! Đơn hàng đã được xác nhận.',
-                    code: responseCode,
-                };
+            if (result.isSuccess) {
+                await this.confirmPayment(orderIdNum, booking, result);
+                this.logger.log(`[IPN - Thành công] Máy chủ VNPAY xác nhận giao dịch #${result.transactionNo} cho đơn #${orderIdNum}.`);
             }
             else {
-                return {
-                    message: 'Giao dịch thất bại hoặc bị khách hàng hủy.',
-                    code: responseCode,
-                };
+                this.logger.warn(`[IPN - Thất bại] Máy chủ VNPAY báo giao dịch lỗi cho đơn #${orderIdNum}. Mã lỗi: ${result.responseCode}`);
             }
+            return { RspCode: '00', Message: 'Confirm Success' };
         }
-        else {
-            throw new common_1.BadRequestException('Chữ ký bảo mật không hợp lệ! Có dấu hiệu gian lận.');
+        catch (error) {
+            const errorMessage = error instanceof Error ? error.message : String(error);
+            this.logger.error(`[IPN - CẢNH BÁO HACKER] Chữ ký không hợp lệ! Dữ liệu: ${JSON.stringify(query)} - Chi tiết: ${errorMessage}`);
+            return { RspCode: '97', Message: 'Invalid signature' };
         }
+    }
+    async confirmPayment(orderIdNum, booking, result) {
+        const pointsEarned = Math.floor(booking.totalPrice / 100000);
+        await this.prisma.$transaction(async (tx) => {
+            await tx.bookingTour.update({
+                where: { id: orderIdNum },
+                data: { status: client_1.BookingStatus.CONFIRMED },
+            });
+            await tx.payment.upsert({
+                where: { transactionNo: result.transactionNo },
+                update: {},
+                create: {
+                    bookingId: orderIdNum,
+                    amount: booking.totalPrice,
+                    method: 'VNPAY',
+                    status: client_1.PaymentStatus.SUCCESS,
+                    transactionNo: result.transactionNo,
+                    bankCode: result.bankCode,
+                    payDate: new Date(),
+                },
+            });
+            if (pointsEarned > 0) {
+                const user = await tx.user.findUnique({
+                    where: { id: booking.userId },
+                    select: { id: true, point: true, membershipTier: true },
+                });
+                if (user) {
+                    const newTotalPoint = user.point + pointsEarned;
+                    let newTier = user.membershipTier;
+                    const tiers = [
+                        { name: 'DIAMOND', min: 5000 },
+                        { name: 'GOLD', min: 1000 },
+                    ];
+                    for (const t of tiers) {
+                        if (newTotalPoint >= t.min) {
+                            newTier = t.name;
+                            break;
+                        }
+                    }
+                    await tx.user.update({
+                        where: { id: user.id },
+                        data: {
+                            point: newTotalPoint,
+                            membershipTier: newTier,
+                        },
+                    });
+                }
+            }
+        });
     }
 };
 exports.PaymentService = PaymentService;
-exports.PaymentService = PaymentService = __decorate([
+exports.PaymentService = PaymentService = PaymentService_1 = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
+        vnpay_service_1.VnpayService])
 ], PaymentService);
 //# sourceMappingURL=payment.service.js.map
