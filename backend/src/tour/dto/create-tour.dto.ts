@@ -5,8 +5,65 @@ import {
   IsOptional,
   IsArray,
   IsDateString,
+  ValidateNested,
+  Min,
+  IsUrl,
+  ArrayNotEmpty,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
+  ValidationArguments,
+  Validate,
 } from 'class-validator';
 
+// =====================================================
+// 🔥 CUSTOM VALIDATOR: startDate >= today + 20 days
+// =====================================================
+@ValidatorConstraint({ name: 'isStartDateValid', async: false })
+class IsStartDateValid implements ValidatorConstraintInterface {
+  validate(dateStr: string, args: ValidationArguments) {
+    if (!dateStr) return false;
+
+    const inputDate = new Date(dateStr);
+    const today = new Date();
+
+    // reset giờ
+    today.setHours(0, 0, 0, 0);
+
+    const minDate = new Date(today);
+    minDate.setDate(today.getDate() + 20);
+
+    return inputDate >= minDate;
+  }
+
+  defaultMessage(args: ValidationArguments) {
+    return 'Ngày khởi hành phải cách hôm nay ít nhất 20 ngày';
+  }
+}
+
+// =====================================================
+// 🔥 ITINERARY DTO (nested validate)
+// =====================================================
+export class ItineraryDto {
+  @Type(() => Number)
+  @IsNumber({}, { message: 'Day phải là số' })
+  @Min(1, { message: 'Day phải >= 1' })
+  day: number;
+
+  @IsNotEmpty({ message: 'Title không được trống' })
+  @IsString()
+  title: string;
+
+  @IsNotEmpty({ message: 'Content không được trống' })
+  @IsString()
+  content: string;
+}
+
+// =====================================================
+// 🚀 MAIN DTO
+// =====================================================
 export class CreateTourDto {
   @IsNotEmpty({ message: 'Tên tour không được để trống' })
   @IsString()
@@ -16,21 +73,23 @@ export class CreateTourDto {
   @IsString()
   description?: string;
 
-  @IsNotEmpty({ message: 'Giá tour không được để trống' })
+  @Type(() => Number)
   @IsNumber({}, { message: 'Giá tour phải là số' })
+  @Min(0, { message: 'Giá phải >= 0' })
   price: number;
 
-  // 🔥 FIX: dùng destinationId thay vì location
-  @IsNotEmpty({ message: 'Destination không được để trống' })
+  @Type(() => Number)
   @IsNumber({}, { message: 'destinationId phải là số' })
   destinationId: number;
 
-  @IsNotEmpty({ message: 'Ngày khởi hành không được để trống' })
-  @IsDateString()
+  @IsDateString({}, { message: 'Ngày không đúng format ISO' })
+  @Validate(IsStartDateValid)
   startDate: string;
 
+  @Type(() => Number)
+  @IsNumber({}, { message: 'Slot phải là số' })
+  @Min(1, { message: 'Slot phải > 0' })
   @IsOptional()
-  @IsNumber()
   slot?: number;
 
   @IsOptional()
@@ -41,24 +100,29 @@ export class CreateTourDto {
   @IsString()
   image?: string;
 
-  // 🔥 Category
+  // =====================================================
+  // CATEGORY
+  // =====================================================
   @IsOptional()
   @IsArray()
-  @IsNumber({}, { each: true })
+  @Type(() => Number)
+  @IsNumber({}, { each: true, message: 'Category phải là số' })
   categoryIds?: number[];
 
-  // 🔥 Multiple images
+  // =====================================================
+  // IMAGES
+  // =====================================================
   @IsOptional()
   @IsArray()
-  @IsString({ each: true })
+  @IsUrl({}, { each: true, message: 'Image phải là URL hợp lệ' })
   images?: string[];
 
-  // 🔥 Itinerary
+  // =====================================================
+  // ITINERARIES
+  // =====================================================
   @IsOptional()
   @IsArray()
-  itineraries?: {
-    day: number;
-    title: string;
-    content: string;
-  }[];
+  @ValidateNested({ each: true })
+  @Type(() => ItineraryDto)
+  itineraries?: ItineraryDto[];
 }

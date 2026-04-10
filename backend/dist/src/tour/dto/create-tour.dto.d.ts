@@ -1,3 +1,8 @@
+export declare class ItineraryDto {
+    day: number;
+    title: string;
+    content: string;
+}
 export declare class CreateTourDto {
     name: string;
     description?: string;
@@ -9,9 +14,5 @@ export declare class CreateTourDto {
     image?: string;
     categoryIds?: number[];
     images?: string[];
-    itineraries?: {
-        day: number;
-        title: string;
-        content: string;
-    }[];
+    itineraries?: ItineraryDto[];
 }

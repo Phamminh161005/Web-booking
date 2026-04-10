@@ -1,109 +1,105 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
   Injectable,
   NotFoundException,
   ForbiddenException,
   InternalServerErrorException,
+  BadRequestException,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, Tour } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateTourDto } from './dto/create-tour.dto';
 import { UpdateTourDto } from './dto/update-tour.dto';
 import { FilterTourDto } from './dto/filter-tour.dto';
 
+type AuthUser = {
+  id: number;
+  role: 'ADMIN' | 'AGENT' | 'USER';
+};
+
 @Injectable()
 export class TourService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // ---------------------------------------------------------
   // 1. CREATE TOUR
-  // ---------------------------------------------------------
-  async create(createTourDto: CreateTourDto, user: any) {
-    const { categoryIds, images, itineraries, ...tourData } = createTourDto;
-
-    return this.prisma.tour.create({
-      data: {
-        ...tourData,
-        agentId: user.id,
-
-        categories: {
-          create:
-            categoryIds?.map((id) => ({
-              category: {
-                connect: { id },
-              },
-            })) || [],
+  async create(createTourDto: CreateTourDto, user: AuthUser) {
+    const { categoryIds, images, itineraries, destinationId, ...tourData } =
+      createTourDto;
+    try {
+      return await this.prisma.tour.create({
+        data: {
+          ...tourData,
+          agent: { connect: { id: user.id } },
+          destination: { connect: { id: destinationId } },
+          categories: this.buildCategories(categoryIds),
+          images: this.buildImages(images),
+          itineraries: this.buildItineraries(itineraries),
         },
-
-        images: {
-          create: images?.map((url) => ({ url })) || [],
-        },
-
-        itineraries: {
-          create:
-            itineraries?.map((item) => ({
-              day: item.day,
-              title: item.title,
-              content: item.content,
-            })) || [],
-        },
-      },
-      include: {
-        destination: true,
-        categories: { include: { category: true } },
-        images: true,
-        itineraries: true,
-      },
-    });
+        include: this.defaultInclude(),
+      });
+    } catch (error) {
+      console.error('CREATE TOUR ERROR:', error);
+      throw new InternalServerErrorException('Tạo tour thất bại');
+    }
   }
 
-  // ---------------------------------------------------------
-  // 2. FIND ALL (FILTER + PAGINATION)
-  // ---------------------------------------------------------
+  // 2. CREATE TOUR WITH UPLOAD
+  async createWithImages(
+    body: CreateTourDto,
+    imageUrls: string[],
+    user: AuthUser,
+  ) {
+    const { categoryIds, itineraries, destinationId, ...tourData } = body;
+    if (!imageUrls || imageUrls.length === 0)
+      throw new BadRequestException('Phải có ít nhất 1 ảnh');
+    try {
+      return await this.prisma.tour.create({
+        data: {
+          ...tourData,
+          agent: { connect: { id: user.id } },
+          destination: { connect: { id: destinationId } },
+          categories: this.buildCategories(categoryIds),
+          images: { create: imageUrls.map((url) => ({ url })) },
+          itineraries: this.buildItineraries(itineraries),
+        },
+        include: this.defaultInclude(),
+      });
+    } catch (error) {
+      console.error('CREATE TOUR WITH IMAGES ERROR:', error);
+      throw new InternalServerErrorException('Tạo tour thất bại');
+    }
+  }
+
+  // 3. FIND ALL
   async findAll(query: FilterTourDto) {
     const page = Number(query.page) > 0 ? Number(query.page) : 1;
     const itemsPerPage =
       Number(query.itemsPerPage) > 0 ? Number(query.itemsPerPage) : 10;
     const skip = (page - 1) * itemsPerPage;
 
-    const where: Prisma.TourWhereInput = {};
-
-    // search
-    if (query.search) {
-      where.name = {
-        contains: query.search,
-        mode: 'insensitive',
-      };
-    }
-
-    // destination
-    if (query.destinationId) {
-      where.destinationId = Number(query.destinationId);
-    }
-
-    // category
-    if (query.categoryId) {
-      where.categories = {
-        some: {
-          categoryId: Number(query.categoryId),
-        },
-      };
-    }
-
-    // 🔥 filter giá
-    if (query.minPrice || query.maxPrice) {
-      where.price = {
-        gte: query.minPrice ? Number(query.minPrice) : undefined,
-        lte: query.maxPrice ? Number(query.maxPrice) : undefined,
-      };
-    }
-
-    // 🔥 filter status
-    if (query.status) {
-      where.status = query.status;
-    }
+    const where: Prisma.TourWhereInput = {
+      ...(query.search && {
+        name: { contains: query.search, mode: 'insensitive' },
+      }),
+      ...(query.destinationId && {
+        destinationId: Number(query.destinationId),
+      }),
+      ...(query.categoryId && {
+        categories: { some: { categoryId: Number(query.categoryId) } },
+      }),
+      ...(query.status && { status: query.status }),
+      ...(query.minPrice || query.maxPrice
+        ? {
+            price: {
+              gte: query.minPrice ? Number(query.minPrice) : undefined,
+              lte: query.maxPrice ? Number(query.maxPrice) : undefined,
+            },
+          }
+        : {}),
+    };
 
     const [total, data] = await Promise.all([
       this.prisma.tour.count({ where }),
@@ -112,12 +108,7 @@ export class TourService {
         skip,
         take: itemsPerPage,
         orderBy: { createdAt: 'desc' },
-        include: {
-          destination: true,
-          categories: { include: { category: true } },
-          images: true,
-          bookings: true,
-        },
+        include: this.defaultIncludeList(),
       }),
     ]);
 
@@ -130,130 +121,161 @@ export class TourService {
     };
   }
 
-  // ---------------------------------------------------------
-  // 3. FIND ONE
-  // ---------------------------------------------------------
+  // 4. FIND ONE (Đã cập nhật để đồng bộ số lượng đặt chỗ)
   async findOne(id: number) {
     const tour = await this.prisma.tour.findUnique({
       where: { id },
       include: {
-        destination: true,
-        categories: { include: { category: true } },
-        images: true,
-        itineraries: true,
-        reviews: true,
+        ...this.defaultInclude(),
+        bookings: true, // 🔥 QUAN TRỌNG: Include bookings để tính số lượng khách đã đặt
+        agent: true,
       },
     });
 
-    if (!tour) {
-      throw new NotFoundException(`Không tìm thấy tour ID ${id}`);
-    }
-
+    if (!tour) throw new NotFoundException(`Không tìm thấy tour ID ${id}`);
     return tour;
   }
 
-  // ---------------------------------------------------------
-  // 4. DELETE TOUR (CHECK QUYỀN)
-  // ---------------------------------------------------------
-  async remove(id: number, user: any) {
-    // 1. Kiểm tra tour có tồn tại không
-    const tour = await this.prisma.tour.findUnique({
-      where: { id },
-    });
-
-    if (!tour) {
-      throw new NotFoundException(`Không tìm thấy tour với ID ${id}`);
-    }
-
-    // 2. Kiểm tra quyền (Nếu là AGENT thì chỉ được xóa tour của chính mình)
+  // 5. DELETE
+  async remove(id: number, user: AuthUser) {
+    const tour = await this.findOne(id);
     if (user.role === 'AGENT' && tour.agentId !== user.id) {
       throw new ForbiddenException(
         'Bạn không có quyền xóa tour của người khác',
       );
     }
-
     try {
-      // 3. Xóa tất cả các bảng "con" có chứa ID của tour này trước
-      // Dùng $transaction để đảm bảo nếu một cái lỗi thì không xóa cái nào cả
       return await this.prisma.$transaction(async (tx) => {
-        // Xóa ảnh phụ
         await tx.tourImage.deleteMany({ where: { tourId: id } });
-
-        // Xóa lịch trình
         await tx.itinerary.deleteMany({ where: { tourId: id } });
-
-        // Xóa liên kết danh mục
         await tx.tourCategory.deleteMany({ where: { tourId: id } });
-
-        // Nếu có bảng Review hoặc Booking, bạn cũng phải xử lý hoặc chặn xóa nếu đã có khách đặt
-        // await tx.review.deleteMany({ where: { tourId: id } });
-
-        // 4. Cuối cùng mới xóa Tour chính
-        return await tx.tour.delete({
-          where: { id },
-        });
+        return await tx.tour.delete({ where: { id } });
       });
     } catch (error) {
-      console.error('LỖI KHI XÓA TOUR:', error);
-      throw new InternalServerErrorException(
-        'Không thể xóa tour do có ràng buộc dữ liệu hoặc lỗi hệ thống.',
-      );
+      console.error('DELETE TOUR ERROR:', error);
+      throw new InternalServerErrorException('Không thể xóa tour');
     }
   }
 
-  // ---------------------------------------------------------
-  // 5. UPDATE TOUR (CHECK QUYỀN)
-  // ---------------------------------------------------------
-  async update(id: number, updateTourDto: UpdateTourDto, user: any) {
+  // 6. UPDATE
+  async update(id: number, dto: any, user: AuthUser) {
+    if (!dto) throw new BadRequestException('Dữ liệu không hợp lệ');
     const tour = await this.findOne(id);
-
-    // 🔥 agent chỉ sửa tour của mình
     if (user.role === 'AGENT' && tour.agentId !== user.id) {
       throw new ForbiddenException('Không có quyền sửa tour này');
     }
 
-    const { categoryIds, images, itineraries, ...tourData } = updateTourDto;
+    const categoryIds =
+      typeof dto.categoryIds === 'string'
+        ? JSON.parse(dto.categoryIds)
+        : dto.categoryIds;
+    const itineraries =
+      typeof dto.itineraries === 'string'
+        ? JSON.parse(dto.itineraries)
+        : dto.itineraries;
+    const images =
+      typeof dto.images === 'string' ? JSON.parse(dto.images) : dto.images;
 
-    return this.prisma.tour.update({
-      where: { id },
-      data: {
-        ...tourData,
+    const {
+      categoryIds: _c,
+      itineraries: _i,
+      images: _img,
+      status: _s,
+      ...tourData
+    } = dto;
 
-        ...(categoryIds && {
-          categories: {
-            deleteMany: {},
-            create: categoryIds.map((id) => ({
-              category: {
-                connect: { id },
-              },
-            })),
-          },
-        }),
+    const updateData: any = {
+      ...tourData,
+      price: tourData.price ? Number(tourData.price) : undefined,
+      slot: tourData.slot ? Number(tourData.slot) : undefined,
+      destinationId: tourData.destinationId
+        ? Number(tourData.destinationId)
+        : undefined,
+      startDate: tourData.startDate ? new Date(tourData.startDate) : undefined,
+      status: dto.status || 'PENDING',
+    };
 
-        ...(images && {
-          images: {
-            deleteMany: {},
-            create: images.map((url) => ({ url })),
-          },
-        }),
+    if (categoryIds && Array.isArray(categoryIds)) {
+      updateData.categories = {
+        deleteMany: {},
+        create: categoryIds.map((cid: any) => ({
+          category: { connect: { id: Number(cid) } },
+        })),
+      };
+    }
 
-        ...(itineraries && {
-          itineraries: {
-            deleteMany: {},
-            create: itineraries.map((item) => ({
-              day: item.day,
-              title: item.title,
-              content: item.content,
-            })),
-          },
-        }),
-      },
-      include: {
-        destination: true,
-        categories: { include: { category: true } },
-        images: true,
-        itineraries: true,
-      },
-    });
+    if (itineraries && Array.isArray(itineraries)) {
+      updateData.itineraries = {
+        deleteMany: {},
+        create: itineraries.map((item: any) => ({
+          day: Number(item.day),
+          title: item.title,
+          content: item.content,
+        })),
+      };
+    }
+
+    if (images && Array.isArray(images)) {
+      updateData.images = {
+        deleteMany: {},
+        create: images.map((url: string) => ({ url })),
+      };
+    }
+
+    try {
+      return await this.prisma.tour.update({
+        where: { id },
+        data: updateData,
+        include: { ...this.defaultInclude(), bookings: true }, // Include bookings sau khi update
+      });
+    } catch (error) {
+      console.error('UPDATE ERROR:', error);
+      if (error instanceof Prisma.PrismaClientValidationError) {
+        throw new BadRequestException('Định dạng dữ liệu không hợp lệ');
+      }
+      throw new InternalServerErrorException('Cập nhật thất bại');
+    }
+  }
+
+  // --- HELPERS ---
+  private buildCategories(categoryIds?: number[]) {
+    return {
+      create:
+        categoryIds?.map((id) => ({ category: { connect: { id } } })) || [],
+    };
+  }
+
+  private buildImages(images?: string[]) {
+    return { create: images?.map((url) => ({ url })) || [] };
+  }
+
+  private buildItineraries(itineraries?: any[]) {
+    return {
+      create:
+        itineraries?.map((item) => ({
+          day: item.day,
+          title: item.title,
+          content: item.content,
+        })) || [],
+    };
+  }
+
+  private defaultInclude() {
+    return {
+      destination: true,
+      categories: { include: { category: true } },
+      images: true,
+      itineraries: true,
+      reviews: { include: { user: true } },
+    };
+  }
+
+  private defaultIncludeList() {
+    return {
+      destination: true,
+      categories: { include: { category: true } },
+      images: true,
+      bookings: true, // Trang danh sách đã có cái này nên nó chạy đúng
+    };
   }
 }

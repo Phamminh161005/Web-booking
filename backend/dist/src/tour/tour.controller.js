@@ -30,7 +30,7 @@ let TourController = class TourController {
     constructor(tourService) {
         this.tourService = tourService;
     }
-    async findByDestination(id) {
+    findByDestination(id) {
         return this.tourService.findAll({ destinationId: id });
     }
     create(req, createTourDto) {
@@ -46,6 +46,7 @@ let TourController = class TourController {
         return this.tourService.remove(id, req.user);
     }
     update(req, id, updateTourDto) {
+        console.log('Controller received body:', updateTourDto);
         return this.tourService.update(id, updateTourDto, req.user);
     }
     async uploadTour(files, body, req) {
@@ -53,48 +54,7 @@ let TourController = class TourController {
             throw new common_1.BadRequestException('Vui lòng upload ít nhất 1 ảnh!');
         }
         const imageUrls = files.map((file) => `/uploads/${file.filename}`);
-        const processedData = {
-            ...body,
-            price: body.price ? Number(body.price) : 0,
-            slot: body.slot ? Number(body.slot) : 0,
-            destinationId: body.destinationId
-                ? Number(body.destinationId)
-                : undefined,
-            startDate: body.startDate ? new Date(body.startDate) : new Date(),
-            itineraries: (() => {
-                if (typeof body.itineraries === 'string') {
-                    try {
-                        return JSON.parse(body.itineraries);
-                    }
-                    catch {
-                        return [];
-                    }
-                }
-                return body.itineraries || [];
-            })(),
-            categoryIds: (() => {
-                let rawIds = body.categoryIds;
-                if (typeof rawIds === 'string') {
-                    try {
-                        const parsed = JSON.parse(rawIds);
-                        rawIds = parsed;
-                    }
-                    catch {
-                    }
-                }
-                const finalIds = Array.isArray(rawIds) ? rawIds : [rawIds];
-                return finalIds.map((id) => Number(id)).filter((id) => !isNaN(id));
-            })(),
-            image: imageUrls[0],
-            images: imageUrls,
-        };
-        try {
-            return await this.tourService.create(processedData, req.user);
-        }
-        catch (error) {
-            console.error('LỖI KHI LƯU TOUR VÀO DATABASE:', error);
-            throw new common_1.BadRequestException(`Không thể tạo tour: ${error.message || 'Lỗi dữ liệu'}`);
-        }
+        return this.tourService.createWithImages(body, imageUrls, req.user);
     }
 };
 exports.TourController = TourController;
@@ -105,7 +65,7 @@ __decorate([
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:returntype", void 0)
 ], TourController.prototype, "findByDestination", null);
 __decorate([
     (0, common_1.Post)(),
@@ -154,6 +114,7 @@ __decorate([
     (0, common_1.UseGuards)((0, passport_1.AuthGuard)('jwt'), roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)('ADMIN', 'AGENT'),
     (0, swagger_1.ApiOperation)({ summary: 'Cập nhật tour' }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.AnyFilesInterceptor)()),
     __param(0, (0, common_1.Request)()),
     __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(2, (0, common_1.Body)()),
@@ -175,12 +136,22 @@ __decorate([
                 cb(null, `${uniqueSuffix}${(0, path_1.extname)(file.originalname)}`);
             },
         }),
+        fileFilter: (req, file, cb) => {
+            if (!file.mimetype.match(/\/(jpg|jpeg|png|webp)$/)) {
+                return cb(new common_1.BadRequestException('Chỉ chấp nhận file ảnh'), false);
+            }
+            cb(null, true);
+        },
+        limits: {
+            fileSize: 5 * 1024 * 1024,
+        },
     })),
+    (0, swagger_1.ApiOperation)({ summary: 'Upload ảnh và tạo tour' }),
     __param(0, (0, common_1.UploadedFiles)()),
     __param(1, (0, common_1.Body)()),
     __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Array, Object, Object]),
+    __metadata("design:paramtypes", [Array, create_tour_dto_1.CreateTourDto, Object]),
     __metadata("design:returntype", Promise)
 ], TourController.prototype, "uploadTour", null);
 exports.TourController = TourController = __decorate([
