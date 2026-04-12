@@ -7,27 +7,27 @@ export declare class TourController {
     constructor(tourService: TourService);
     findByDestination(id: number): Promise<{
         data: ({
-            destination: {
-                name: string;
-                description: string | null;
-                image: string | null;
-                id: number;
-            };
             bookings: {
-                status: import("@prisma/client").$Enums.BookingStatus;
                 id: number;
-                tourId: number;
-                userId: number;
+                status: import("@prisma/client").$Enums.BookingStatus;
                 bookingDate: Date;
                 guestCount: number;
                 totalPrice: number;
                 tripDate: Date;
+                tourId: number;
+                userId: number;
             }[];
+            destination: {
+                id: number;
+                name: string;
+                description: string | null;
+                image: string | null;
+            };
             categories: ({
                 category: {
+                    id: number;
                     name: string;
                     description: string | null;
-                    id: number;
                 };
             } & {
                 id: number;
@@ -36,20 +36,20 @@ export declare class TourController {
             })[];
             images: {
                 id: number;
-                url: string;
                 tourId: number;
+                url: string;
             }[];
         } & {
+            id: number;
+            createdAt: Date;
+            status: import("@prisma/client").$Enums.TourStatus;
             name: string;
             description: string | null;
-            price: number;
             image: string | null;
-            createdAt: Date;
+            price: number;
             startDate: Date;
             slot: number | null;
             duration: string | null;
-            status: import("@prisma/client").$Enums.TourStatus;
-            id: number;
             destinationId: number;
             agentId: number;
         })[];
@@ -59,41 +59,41 @@ export declare class TourController {
         lastPage: number;
     }>;
     create(req: any, createTourDto: CreateTourDto): Promise<{
-        destination: {
-            name: string;
-            description: string | null;
-            image: string | null;
-            id: number;
-        };
         reviews: ({
             user: {
-                createdAt: Date;
-                status: import("@prisma/client").$Enums.UserStatus;
                 id: number;
                 email: string;
                 password: string;
                 fullName: string | null;
                 avatar: string | null;
+                createdAt: Date;
                 role: import("@prisma/client").$Enums.Role;
                 address: string | null;
                 membershipTier: string | null;
                 phone: string | null;
                 point: number;
                 updatedAt: Date;
+                status: import("@prisma/client").$Enums.UserStatus;
             };
         } & {
-            createdAt: Date;
             id: number;
+            createdAt: Date;
             tourId: number;
             userId: number;
             rating: number;
             comment: string | null;
         })[];
+        destination: {
+            id: number;
+            name: string;
+            description: string | null;
+            image: string | null;
+        };
         categories: ({
             category: {
+                id: number;
                 name: string;
                 description: string | null;
-                id: number;
             };
         } & {
             id: number;
@@ -102,53 +102,53 @@ export declare class TourController {
         })[];
         images: {
             id: number;
-            url: string;
             tourId: number;
+            url: string;
         }[];
         itineraries: {
             id: number;
-            day: number;
+            tourId: number;
             title: string;
             content: string;
-            tourId: number;
+            day: number;
         }[];
     } & {
+        id: number;
+        createdAt: Date;
+        status: import("@prisma/client").$Enums.TourStatus;
         name: string;
         description: string | null;
-        price: number;
         image: string | null;
-        createdAt: Date;
+        price: number;
         startDate: Date;
         slot: number | null;
         duration: string | null;
-        status: import("@prisma/client").$Enums.TourStatus;
-        id: number;
         destinationId: number;
         agentId: number;
     }>;
     findAll(query: FilterTourDto): Promise<{
         data: ({
-            destination: {
-                name: string;
-                description: string | null;
-                image: string | null;
-                id: number;
-            };
             bookings: {
-                status: import("@prisma/client").$Enums.BookingStatus;
                 id: number;
-                tourId: number;
-                userId: number;
+                status: import("@prisma/client").$Enums.BookingStatus;
                 bookingDate: Date;
                 guestCount: number;
                 totalPrice: number;
                 tripDate: Date;
+                tourId: number;
+                userId: number;
             }[];
+            destination: {
+                id: number;
+                name: string;
+                description: string | null;
+                image: string | null;
+            };
             categories: ({
                 category: {
+                    id: number;
                     name: string;
                     description: string | null;
-                    id: number;
                 };
             } & {
                 id: number;
@@ -157,20 +157,20 @@ export declare class TourController {
             })[];
             images: {
                 id: number;
-                url: string;
                 tourId: number;
+                url: string;
             }[];
         } & {
+            id: number;
+            createdAt: Date;
+            status: import("@prisma/client").$Enums.TourStatus;
             name: string;
             description: string | null;
-            price: number;
             image: string | null;
-            createdAt: Date;
+            price: number;
             startDate: Date;
             slot: number | null;
             duration: string | null;
-            status: import("@prisma/client").$Enums.TourStatus;
-            id: number;
             destinationId: number;
             agentId: number;
         })[];
@@ -180,66 +180,66 @@ export declare class TourController {
         lastPage: number;
     }>;
     findOne(id: number): Promise<{
+        bookings: {
+            id: number;
+            status: import("@prisma/client").$Enums.BookingStatus;
+            bookingDate: Date;
+            guestCount: number;
+            totalPrice: number;
+            tripDate: Date;
+            tourId: number;
+            userId: number;
+        }[];
+        reviews: ({
+            user: {
+                id: number;
+                email: string;
+                password: string;
+                fullName: string | null;
+                avatar: string | null;
+                createdAt: Date;
+                role: import("@prisma/client").$Enums.Role;
+                address: string | null;
+                membershipTier: string | null;
+                phone: string | null;
+                point: number;
+                updatedAt: Date;
+                status: import("@prisma/client").$Enums.UserStatus;
+            };
+        } & {
+            id: number;
+            createdAt: Date;
+            tourId: number;
+            userId: number;
+            rating: number;
+            comment: string | null;
+        })[];
         destination: {
+            id: number;
             name: string;
             description: string | null;
             image: string | null;
-            id: number;
         };
         agent: {
-            createdAt: Date;
-            status: import("@prisma/client").$Enums.UserStatus;
             id: number;
             email: string;
             password: string;
             fullName: string | null;
             avatar: string | null;
+            createdAt: Date;
             role: import("@prisma/client").$Enums.Role;
             address: string | null;
             membershipTier: string | null;
             phone: string | null;
             point: number;
             updatedAt: Date;
+            status: import("@prisma/client").$Enums.UserStatus;
         };
-        bookings: {
-            status: import("@prisma/client").$Enums.BookingStatus;
-            id: number;
-            tourId: number;
-            userId: number;
-            bookingDate: Date;
-            guestCount: number;
-            totalPrice: number;
-            tripDate: Date;
-        }[];
-        reviews: ({
-            user: {
-                createdAt: Date;
-                status: import("@prisma/client").$Enums.UserStatus;
-                id: number;
-                email: string;
-                password: string;
-                fullName: string | null;
-                avatar: string | null;
-                role: import("@prisma/client").$Enums.Role;
-                address: string | null;
-                membershipTier: string | null;
-                phone: string | null;
-                point: number;
-                updatedAt: Date;
-            };
-        } & {
-            createdAt: Date;
-            id: number;
-            tourId: number;
-            userId: number;
-            rating: number;
-            comment: string | null;
-        })[];
         categories: ({
             category: {
+                id: number;
                 name: string;
                 description: string | null;
-                id: number;
             };
         } & {
             id: number;
@@ -248,90 +248,90 @@ export declare class TourController {
         })[];
         images: {
             id: number;
-            url: string;
             tourId: number;
+            url: string;
         }[];
         itineraries: {
             id: number;
-            day: number;
+            tourId: number;
             title: string;
             content: string;
-            tourId: number;
+            day: number;
         }[];
     } & {
+        id: number;
+        createdAt: Date;
+        status: import("@prisma/client").$Enums.TourStatus;
         name: string;
         description: string | null;
-        price: number;
         image: string | null;
-        createdAt: Date;
+        price: number;
         startDate: Date;
         slot: number | null;
         duration: string | null;
-        status: import("@prisma/client").$Enums.TourStatus;
-        id: number;
         destinationId: number;
         agentId: number;
     }>;
     remove(req: any, id: number): Promise<{
+        id: number;
+        createdAt: Date;
+        status: import("@prisma/client").$Enums.TourStatus;
         name: string;
         description: string | null;
-        price: number;
         image: string | null;
-        createdAt: Date;
+        price: number;
         startDate: Date;
         slot: number | null;
         duration: string | null;
-        status: import("@prisma/client").$Enums.TourStatus;
-        id: number;
         destinationId: number;
         agentId: number;
     }>;
     update(req: any, id: number, updateTourDto: UpdateTourDto): Promise<{
-        destination: {
-            name: string;
-            description: string | null;
-            image: string | null;
-            id: number;
-        };
         bookings: {
-            status: import("@prisma/client").$Enums.BookingStatus;
             id: number;
-            tourId: number;
-            userId: number;
+            status: import("@prisma/client").$Enums.BookingStatus;
             bookingDate: Date;
             guestCount: number;
             totalPrice: number;
             tripDate: Date;
+            tourId: number;
+            userId: number;
         }[];
         reviews: ({
             user: {
-                createdAt: Date;
-                status: import("@prisma/client").$Enums.UserStatus;
                 id: number;
                 email: string;
                 password: string;
                 fullName: string | null;
                 avatar: string | null;
+                createdAt: Date;
                 role: import("@prisma/client").$Enums.Role;
                 address: string | null;
                 membershipTier: string | null;
                 phone: string | null;
                 point: number;
                 updatedAt: Date;
+                status: import("@prisma/client").$Enums.UserStatus;
             };
         } & {
-            createdAt: Date;
             id: number;
+            createdAt: Date;
             tourId: number;
             userId: number;
             rating: number;
             comment: string | null;
         })[];
+        destination: {
+            id: number;
+            name: string;
+            description: string | null;
+            image: string | null;
+        };
         categories: ({
             category: {
+                id: number;
                 name: string;
                 description: string | null;
-                id: number;
             };
         } & {
             id: number;
@@ -340,66 +340,66 @@ export declare class TourController {
         })[];
         images: {
             id: number;
-            url: string;
             tourId: number;
+            url: string;
         }[];
         itineraries: {
             id: number;
-            day: number;
+            tourId: number;
             title: string;
             content: string;
-            tourId: number;
+            day: number;
         }[];
     } & {
+        id: number;
+        createdAt: Date;
+        status: import("@prisma/client").$Enums.TourStatus;
         name: string;
         description: string | null;
-        price: number;
         image: string | null;
-        createdAt: Date;
+        price: number;
         startDate: Date;
         slot: number | null;
         duration: string | null;
-        status: import("@prisma/client").$Enums.TourStatus;
-        id: number;
         destinationId: number;
         agentId: number;
     }>;
     uploadTour(files: Express.Multer.File[], body: CreateTourDto, req: any): Promise<{
-        destination: {
-            name: string;
-            description: string | null;
-            image: string | null;
-            id: number;
-        };
         reviews: ({
             user: {
-                createdAt: Date;
-                status: import("@prisma/client").$Enums.UserStatus;
                 id: number;
                 email: string;
                 password: string;
                 fullName: string | null;
                 avatar: string | null;
+                createdAt: Date;
                 role: import("@prisma/client").$Enums.Role;
                 address: string | null;
                 membershipTier: string | null;
                 phone: string | null;
                 point: number;
                 updatedAt: Date;
+                status: import("@prisma/client").$Enums.UserStatus;
             };
         } & {
-            createdAt: Date;
             id: number;
+            createdAt: Date;
             tourId: number;
             userId: number;
             rating: number;
             comment: string | null;
         })[];
+        destination: {
+            id: number;
+            name: string;
+            description: string | null;
+            image: string | null;
+        };
         categories: ({
             category: {
+                id: number;
                 name: string;
                 description: string | null;
-                id: number;
             };
         } & {
             id: number;
@@ -408,27 +408,27 @@ export declare class TourController {
         })[];
         images: {
             id: number;
-            url: string;
             tourId: number;
+            url: string;
         }[];
         itineraries: {
             id: number;
-            day: number;
+            tourId: number;
             title: string;
             content: string;
-            tourId: number;
+            day: number;
         }[];
     } & {
+        id: number;
+        createdAt: Date;
+        status: import("@prisma/client").$Enums.TourStatus;
         name: string;
         description: string | null;
-        price: number;
         image: string | null;
-        createdAt: Date;
+        price: number;
         startDate: Date;
         slot: number | null;
         duration: string | null;
-        status: import("@prisma/client").$Enums.TourStatus;
-        id: number;
         destinationId: number;
         agentId: number;
     }>;
