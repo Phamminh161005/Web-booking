@@ -19,7 +19,7 @@ import {
 } from 'class-validator';
 
 // =====================================================
-// 🔥 CUSTOM VALIDATOR: startDate >= today + 20 days
+// CUSTOM VALIDATOR: không quá khứ; tối thiểu +30 ngày
 // =====================================================
 @ValidatorConstraint({ name: 'isStartDateValid', async: false })
 class IsStartDateValid implements ValidatorConstraintInterface {
@@ -27,19 +27,22 @@ class IsStartDateValid implements ValidatorConstraintInterface {
     if (!dateStr) return false;
 
     const inputDate = new Date(dateStr);
-    const today = new Date();
+    if (Number.isNaN(inputDate.getTime())) return false;
 
-    // reset giờ
+    const today = new Date();
     today.setHours(0, 0, 0, 0);
+    inputDate.setHours(0, 0, 0, 0);
+
+    if (inputDate < today) return false;
 
     const minDate = new Date(today);
-    minDate.setDate(today.getDate() + 20);
+    minDate.setDate(today.getDate() + 30);
 
     return inputDate >= minDate;
   }
 
   defaultMessage(args: ValidationArguments) {
-    return 'Ngày khởi hành phải cách hôm nay ít nhất 20 ngày';
+    return 'Ngày khởi hành không được trong quá khứ và phải cách hôm nay ít nhất 30 ngày';
   }
 }
 

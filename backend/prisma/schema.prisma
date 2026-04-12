@@ -29,8 +29,9 @@ model User {
   bookings       BookingTour[]
   reviews        ReviewTour[]
   tours          Tour[]        @relation("AgentTours")
-  requests       TourRequest[]
-  agentRequests  AgentRequest[]
+  requests           TourRequest[]
+  agentRequests      AgentRequest[]
+  approvedTourReqs   TourRequest[] @relation("TourRequestApprovedBy")
 }
 
 model Destination {
@@ -144,17 +145,20 @@ model ReviewTour {
 }
 
 model TourRequest {
-  id          Int           @id @default(autoincrement())
-  userId      Int
-  destination String
-  people      Int
-  budget      Float
-  startDate   DateTime
-  endDate     DateTime
-  note        String?
-  status      RequestStatus @default(PENDING)
+  id           Int           @id @default(autoincrement())
+  userId       Int
+  destination  String
+  people       Int
+  budget       Float
+  startDate    DateTime
+  endDate      DateTime
+  note         String?
+  status       RequestStatus @default(PENDING)
+  approvedAt   DateTime?
+  approvedById Int?
 
-  user        User @relation(fields: [userId], references: [id])
+  user       User  @relation(fields: [userId], references: [id])
+  approvedBy User? @relation("TourRequestApprovedBy", fields: [approvedById], references: [id])
 }
 
 enum Role {

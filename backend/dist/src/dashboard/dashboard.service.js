@@ -104,8 +104,11 @@ let DashboardService = class DashboardService {
         };
     }
     async getAgentStats(agentId) {
-        const [tourStats, bookingStats, revenueResult, recentBookings, bookingCountsByStatus,] = await Promise.all([
+        const [tourStats, activeTourCount, bookingStats, revenueResult, recentBookings, bookingCountsByStatus,] = await Promise.all([
             this.prisma.tour.count({ where: { agentId } }),
+            this.prisma.tour.count({
+                where: { agentId, status: client_1.TourStatus.OPEN },
+            }),
             this.prisma.bookingTour.count({ where: { tour: { agentId } } }),
             this.prisma.bookingTour.aggregate({
                 where: { tour: { agentId }, status: client_1.BookingStatus.CONFIRMED },
@@ -129,6 +132,7 @@ let DashboardService = class DashboardService {
         });
         return {
             totalTours: tourStats,
+            activeTours: activeTourCount,
             totalBookings: bookingStats,
             pendingBookings: statusMap.PENDING,
             confirmedBookings: statusMap.CONFIRMED,

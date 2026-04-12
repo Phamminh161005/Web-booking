@@ -30,9 +30,9 @@ export class TourRequestController {
   }
 
   @Get('my')
-  @Roles('USER')
+  @Roles('USER', 'ADMIN', 'AGENT')
   findMy(@Request() req: AuthRequest) {
-    return this.tourRequestService.findMyRequests(req.user.id);
+    return this.tourRequestService.findMyRequests(Number(req.user.id));
   }
 
   @Get()
@@ -53,9 +53,13 @@ export class TourRequestController {
   @Patch(':id/status')
   @Roles('ADMIN', 'AGENT')
   updateStatus(
+    @Request() req: AuthRequest,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateTourRequestStatusDto,
   ) {
-    return this.tourRequestService.updateStatus(id, dto);
+    return this.tourRequestService.updateStatus(id, dto, {
+      id: req.user.id,
+      role: req.user.role,
+    });
   }
 }

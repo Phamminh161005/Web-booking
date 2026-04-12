@@ -29,13 +29,16 @@ let TourRequestController = class TourRequestController {
         return this.tourRequestService.create(req.user.id, dto);
     }
     findMy(req) {
-        return this.tourRequestService.findMyRequests(req.user.id);
+        return this.tourRequestService.findMyRequests(Number(req.user.id));
     }
     findAll(req, status, search) {
         return this.tourRequestService.findAllForRole(req.user.role, req.user.id, status, search);
     }
-    updateStatus(id, dto) {
-        return this.tourRequestService.updateStatus(id, dto);
+    updateStatus(req, id, dto) {
+        return this.tourRequestService.updateStatus(id, dto, {
+            id: req.user.id,
+            role: req.user.role,
+        });
     }
 };
 exports.TourRequestController = TourRequestController;
@@ -50,7 +53,7 @@ __decorate([
 ], TourRequestController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)('my'),
-    (0, roles_decorator_1.Roles)('USER'),
+    (0, roles_decorator_1.Roles)('USER', 'ADMIN', 'AGENT'),
     __param(0, (0, common_1.Request)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -69,10 +72,11 @@ __decorate([
 __decorate([
     (0, common_1.Patch)(':id/status'),
     (0, roles_decorator_1.Roles)('ADMIN', 'AGENT'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __param(1, (0, common_1.Body)()),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, update_tour_request_status_dto_1.UpdateTourRequestStatusDto]),
+    __metadata("design:paramtypes", [Object, Number, update_tour_request_status_dto_1.UpdateTourRequestStatusDto]),
     __metadata("design:returntype", void 0)
 ], TourRequestController.prototype, "updateStatus", null);
 exports.TourRequestController = TourRequestController = __decorate([

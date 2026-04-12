@@ -67,6 +67,7 @@ export declare class DashboardService {
     }>;
     getAgentStats(agentId: number): Promise<{
         totalTours: number;
+        activeTours: number;
         totalBookings: number;
         pendingBookings: number;
         confirmedBookings: number;

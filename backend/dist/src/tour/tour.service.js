@@ -18,53 +18,159 @@ let TourService = class TourService {
     constructor(prisma) {
         this.prisma = prisma;
     }
+    normalizeCategoryIds(raw) {
+        if (raw === undefined || raw === null || raw === '')
+            return undefined;
+        if (Array.isArray(raw)) {
+            return raw.map((id) => Number(id)).filter((n) => !Number.isNaN(n));
+        }
+        if (typeof raw === 'string') {
+            try {
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed)
+                    ? parsed.map((id) => Number(id)).filter((n) => !Number.isNaN(n))
+                    : undefined;
+            }
+            catch {
+                throw new common_1.BadRequestException('categoryIds không đúng định dạng JSON');
+            }
+        }
+        return undefined;
+    }
+    normalizeItineraries(raw) {
+        if (raw === undefined || raw === null || raw === '')
+            return undefined;
+        if (Array.isArray(raw))
+            return raw;
+        if (typeof raw === 'string') {
+            try {
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : undefined;
+            }
+            catch {
+                throw new common_1.BadRequestException('itineraries không đúng định dạng JSON');
+            }
+        }
+        return undefined;
+    }
+    assertStartDateRules(startDate) {
+        const d = new Date(startDate);
+        d.setHours(0, 0, 0, 0);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (d < today) {
+            throw new common_1.BadRequestException('Ngày khởi hành không được trong quá khứ');
+        }
+        const min = new Date(today);
+        min.setDate(min.getDate() + 30);
+        if (d < min) {
+            throw new common_1.BadRequestException('Ngày khởi hành phải cách hôm nay ít nhất 30 ngày');
+        }
+    }
     async create(createTourDto, user) {
         const { categoryIds, images, itineraries, destinationId, ...tourData } = createTourDto;
+        const initialStatus = user.role === 'ADMIN' ? 'OPEN' : 'PENDING';
+        const catIds = this.normalizeCategoryIds(categoryIds);
+        const itin = this.normalizeItineraries(itineraries);
+        const startDateObj = new Date(String(tourData.startDate));
+        if (Number.isNaN(startDateObj.getTime())) {
+            throw new common_1.BadRequestException('Ngày khởi hành không hợp lệ');
+        }
+        this.assertStartDateRules(startDateObj);
         try {
             return await this.prisma.tour.create({
                 data: {
                     ...tourData,
+                    status: initialStatus,
                     agent: { connect: { id: user.id } },
-                    destination: { connect: { id: destinationId } },
-                    categories: this.buildCategories(categoryIds),
+                    destination: { connect: { id: Number(destinationId) } },
+                    categories: this.buildCategories(catIds),
                     images: this.buildImages(images),
-                    itineraries: this.buildItineraries(itineraries),
+                    itineraries: this.buildItineraries(itin),
                 },
                 include: this.defaultInclude(),
             });
         }
         catch (error) {
             console.error('CREATE TOUR ERROR:', error);
+            if (error instanceof common_1.BadRequestException)
+                throw error;
+            if (error instanceof client_1.Prisma.PrismaClientValidationError) {
+                throw new common_1.BadRequestException('Dữ liệu tour không hợp lệ');
+            }
             throw new common_1.InternalServerErrorException('Tạo tour thất bại');
         }
     }
     async createWithImages(body, imageUrls, user) {
         const { categoryIds, itineraries, destinationId, ...tourData } = body;
+        const initialStatus = user.role === 'ADMIN' ? 'OPEN' : 'PENDING';
         if (!imageUrls || imageUrls.length === 0)
             throw new common_1.BadRequestException('Phải có ít nhất 1 ảnh');
+        const catIds = this.normalizeCategoryIds(categoryIds);
+        const itin = this.normalizeItineraries(itineraries);
+        const destId = Number(destinationId);
+        if (Number.isNaN(destId)) {
+            throw new common_1.BadRequestException('destinationId không hợp lệ');
+        }
+        const price = Number(tourData.price);
+        if (Number.isNaN(price)) {
+            throw new common_1.BadRequestException('Giá tour không hợp lệ');
+        }
+        const rawSlot = tourData.slot;
+        const slot = rawSlot === '' || rawSlot === undefined || rawSlot === null
+            ? null
+            : Number(rawSlot);
+        if (slot !== null && Number.isNaN(slot)) {
+            throw new common_1.BadRequestException('Số chỗ không hợp lệ');
+        }
+        const startRaw = tourData.startDate;
+        const startDate = new Date(String(startRaw));
+        if (Number.isNaN(startDate.getTime())) {
+            throw new common_1.BadRequestException('Ngày khởi hành không hợp lệ');
+        }
+        this.assertStartDateRules(startDate);
         try {
             return await this.prisma.tour.create({
                 data: {
-                    ...tourData,
+                    name: String(tourData.name),
+                    description: tourData.description != null
+                        ? String(tourData.description)
+                        : null,
+                    price,
+                    slot,
+                    duration: tourData.duration != null
+                        ? String(tourData.duration)
+                        : null,
+                    image: tourData.image != null
+                        ? String(tourData.image)
+                        : null,
+                    startDate,
+                    status: initialStatus,
                     agent: { connect: { id: user.id } },
-                    destination: { connect: { id: destinationId } },
-                    categories: this.buildCategories(categoryIds),
+                    destination: { connect: { id: destId } },
+                    categories: this.buildCategories(catIds),
                     images: { create: imageUrls.map((url) => ({ url })) },
-                    itineraries: this.buildItineraries(itineraries),
+                    itineraries: this.buildItineraries(itin),
                 },
                 include: this.defaultInclude(),
             });
         }
         catch (error) {
             console.error('CREATE TOUR WITH IMAGES ERROR:', error);
+            if (error instanceof common_1.BadRequestException)
+                throw error;
+            if (error instanceof client_1.Prisma.PrismaClientValidationError) {
+                throw new common_1.BadRequestException('Dữ liệu tour không hợp lệ');
+            }
             throw new common_1.InternalServerErrorException('Tạo tour thất bại');
         }
     }
-    async findAll(query) {
+    async findAll(query, restrictToAgentId) {
         const page = Number(query.page) > 0 ? Number(query.page) : 1;
         const itemsPerPage = Number(query.itemsPerPage) > 0 ? Number(query.itemsPerPage) : 10;
         const skip = (page - 1) * itemsPerPage;
         const where = {
+            ...(restrictToAgentId != null && { agentId: restrictToAgentId }),
             ...(query.search && {
                 name: { contains: query.search, mode: 'insensitive' },
             }),
@@ -147,7 +253,7 @@ let TourService = class TourService {
             ? JSON.parse(dto.itineraries)
             : dto.itineraries;
         const images = typeof dto.images === 'string' ? JSON.parse(dto.images) : dto.images;
-        const { categoryIds: _c, itineraries: _i, images: _img, status: _s, ...tourData } = dto;
+        const { categoryIds: _c, itineraries: _i, images: _img, status: incomingStatus, ...tourData } = dto;
         const updateData = {
             ...tourData,
             price: tourData.price ? Number(tourData.price) : undefined,
@@ -156,8 +262,15 @@ let TourService = class TourService {
                 ? Number(tourData.destinationId)
                 : undefined,
             startDate: tourData.startDate ? new Date(tourData.startDate) : undefined,
-            status: dto.status || 'PENDING',
         };
+        if (incomingStatus !== undefined &&
+            incomingStatus !== null &&
+            incomingStatus !== '') {
+            updateData.status = incomingStatus;
+        }
+        if (updateData.startDate instanceof Date) {
+            this.assertStartDateRules(updateData.startDate);
+        }
         if (categoryIds && Array.isArray(categoryIds)) {
             updateData.categories = {
                 deleteMany: {},
@@ -208,9 +321,9 @@ let TourService = class TourService {
     buildItineraries(itineraries) {
         return {
             create: itineraries?.map((item) => ({
-                day: item.day,
-                title: item.title,
-                content: item.content,
+                day: Number(item.day),
+                title: String(item.title),
+                content: String(item.content),
             })) || [],
         };
     }
@@ -229,6 +342,9 @@ let TourService = class TourService {
             categories: { include: { category: true } },
             images: true,
             bookings: true,
+            agent: {
+                select: { id: true, fullName: true, email: true },
+            },
         };
     }
 };

@@ -32,6 +32,12 @@ let BookingController = class BookingController {
     findMyBookings(req) {
         return this.bookingService.findAll(req.user.id);
     }
+    findAllForStaff(req, status) {
+        return this.bookingService.findAllForStaff(req.user.id, req.user.role, { status });
+    }
+    updateStatus(req, id, body) {
+        return this.bookingService.updateStatus(id, body.status, req.user.id, req.user.role);
+    }
     findOne(req, id) {
         return this.bookingService.findOne(id, req.user.id, req.user.role);
     }
@@ -40,12 +46,6 @@ let BookingController = class BookingController {
     }
     remove(req, id) {
         return this.bookingService.remove(id, req.user.id, req.user.role);
-    }
-    findAllForStaff(req, query) {
-        return this.bookingService.findAllForStaff(req.user.id, req.user.role, query);
-    }
-    updateStatus(req, id, body) {
-        return this.bookingService.updateStatus(id, body.status, req.user.id, req.user.role);
     }
 };
 exports.BookingController = BookingController;
@@ -70,6 +70,31 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], BookingController.prototype, "findMyBookings", null);
+__decorate([
+    (0, common_1.Get)('staff/all'),
+    (0, roles_decorator_1.Roles)('ADMIN', 'AGENT'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Danh sách booking (Admin: tất cả; Agent: tour của mình)',
+    }),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Query)('status')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", void 0)
+], BookingController.prototype, "findAllForStaff", null);
+__decorate([
+    (0, common_1.Put)('staff/status/:id'),
+    (0, roles_decorator_1.Roles)('ADMIN', 'AGENT'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Duyệt hoặc từ chối booking (Admin & Agent)',
+    }),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Number, Object]),
+    __metadata("design:returntype", void 0)
+], BookingController.prototype, "updateStatus", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, roles_decorator_1.Roles)('USER', 'ADMIN', 'AGENT'),
@@ -107,28 +132,6 @@ __decorate([
     __metadata("design:paramtypes", [Object, Number]),
     __metadata("design:returntype", void 0)
 ], BookingController.prototype, "remove", null);
-__decorate([
-    (0, common_1.Get)('staff/all'),
-    (0, roles_decorator_1.Roles)('ADMIN', 'AGENT'),
-    __param(0, (0, common_1.Request)()),
-    __param(1, (0, common_1.Query)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
-    __metadata("design:returntype", void 0)
-], BookingController.prototype, "findAllForStaff", null);
-__decorate([
-    (0, common_1.Put)('staff/status/:id'),
-    (0, roles_decorator_1.Roles)('ADMIN', 'AGENT'),
-    (0, swagger_1.ApiOperation)({
-        summary: 'Duyệt hoặc từ chối booking (Admin & Agent)',
-    }),
-    __param(0, (0, common_1.Request)()),
-    __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __param(2, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Number, Object]),
-    __metadata("design:returntype", void 0)
-], BookingController.prototype, "updateStatus", null);
 exports.BookingController = BookingController = __decorate([
     (0, swagger_1.ApiTags)('Booking (Hệ thống Đặt Tour)'),
     (0, swagger_1.ApiBearerAuth)('JWT-auth'),

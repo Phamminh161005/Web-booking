@@ -39,6 +39,9 @@ let TourController = class TourController {
     findAll(query) {
         return this.tourService.findAll(query);
     }
+    findMine(req, query) {
+        return this.tourService.findAll(query, req.user.id);
+    }
     findOne(id) {
         return this.tourService.findOne(id);
     }
@@ -87,6 +90,18 @@ __decorate([
     __metadata("design:paramtypes", [filter_tour_dto_1.FilterTourDto]),
     __metadata("design:returntype", void 0)
 ], TourController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('mine'),
+    (0, swagger_1.ApiBearerAuth)('JWT-auth'),
+    (0, common_1.UseGuards)((0, passport_1.AuthGuard)('jwt'), roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)('AGENT'),
+    (0, swagger_1.ApiOperation)({ summary: 'Danh sách tour của agent đang đăng nhập' }),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Query)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, filter_tour_dto_1.FilterTourDto]),
+    __metadata("design:returntype", void 0)
+], TourController.prototype, "findMine", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Xem chi tiết tour' }),

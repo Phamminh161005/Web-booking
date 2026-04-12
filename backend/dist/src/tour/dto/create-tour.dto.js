@@ -18,14 +18,19 @@ let IsStartDateValid = class IsStartDateValid {
         if (!dateStr)
             return false;
         const inputDate = new Date(dateStr);
+        if (Number.isNaN(inputDate.getTime()))
+            return false;
         const today = new Date();
         today.setHours(0, 0, 0, 0);
+        inputDate.setHours(0, 0, 0, 0);
+        if (inputDate < today)
+            return false;
         const minDate = new Date(today);
-        minDate.setDate(today.getDate() + 20);
+        minDate.setDate(today.getDate() + 30);
         return inputDate >= minDate;
     }
     defaultMessage(args) {
-        return 'Ngày khởi hành phải cách hôm nay ít nhất 20 ngày';
+        return 'Ngày khởi hành không được trong quá khứ và phải cách hôm nay ít nhất 30 ngày';
     }
 };
 IsStartDateValid = __decorate([

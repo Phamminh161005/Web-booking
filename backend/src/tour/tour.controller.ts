@@ -76,6 +76,15 @@ export class TourController {
     return this.tourService.findAll(query);
   }
 
+  @Get('mine')
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('AGENT')
+  @ApiOperation({ summary: 'Danh sách tour của agent đang đăng nhập' })
+  findMine(@Request() req, @Query() query: FilterTourDto) {
+    return this.tourService.findAll(query, req.user.id);
+  }
+
   // =========================================================
   // 4. GET DETAIL
   // =========================================================

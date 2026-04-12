@@ -128,6 +128,10 @@ export class BookingService {
       throw new ForbiddenException('Không có quyền xem booking này');
     }
 
+    if (role === Role.AGENT && booking.tour.agentId !== userId) {
+      throw new ForbiddenException('Không có quyền xem booking này');
+    }
+
     return booking;
   }
 
@@ -234,32 +238,42 @@ export class BookingService {
   // 6. ADMIN + AGENT XEM BOOKING
   // =====================================================
 
-  async findAllForStaff(userId: number, role: Role, query?: any) {
-    // ADMIN xem tất cả
+  async findAllForStaff(
+    userId: number,
+    role: Role,
+    query?: { status?: string },
+  ) {
+    const statusFilter =
+      query?.status === 'PENDING' ||
+      query?.status === 'CONFIRMED' ||
+      query?.status === 'CANCELLED'
+        ? { status: query.status as BookingStatus }
+        : {};
+
+    const staffInclude = {
+      tour: { include: { destination: true } },
+      user: true,
+    } as const;
+
     if (role === Role.ADMIN) {
       return this.prisma.bookingTour.findMany({
-        include: {
-          tour: true,
-          user: true,
-        },
+        where: { ...statusFilter },
+        include: staffInclude,
         orderBy: {
           bookingDate: 'desc',
         },
       });
     }
 
-    // AGENT chỉ xem booking của tour mình
     if (role === Role.AGENT) {
       return this.prisma.bookingTour.findMany({
         where: {
+          ...statusFilter,
           tour: {
             agentId: userId,
           },
         },
-        include: {
-          tour: true,
-          user: true,
-        },
+        include: staffInclude,
         orderBy: {
           bookingDate: 'desc',
         },

@@ -123,7 +123,9 @@ export declare class BookingService {
     remove(id: number, userId: number, role: Role): Promise<{
         message: string;
     }>;
-    findAllForStaff(userId: number, role: Role, query?: any): Promise<({
+    findAllForStaff(userId: number, role: Role, query?: {
+        status?: string;
+    }): Promise<({
         user: {
             id: number;
             email: string;
@@ -140,6 +142,13 @@ export declare class BookingService {
             status: import("@prisma/client").$Enums.UserStatus;
         };
         tour: {
+            destination: {
+                id: number;
+                name: string;
+                description: string | null;
+                image: string | null;
+            };
+        } & {
             id: number;
             createdAt: Date;
             status: import("@prisma/client").$Enums.TourStatus;

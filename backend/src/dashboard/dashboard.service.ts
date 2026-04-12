@@ -127,6 +127,7 @@ export class DashboardService {
   async getAgentStats(agentId: number) {
     const [
       tourStats,
+      activeTourCount,
       bookingStats,
       revenueResult,
       recentBookings,
@@ -134,6 +135,9 @@ export class DashboardService {
     ] = await Promise.all([
       // Đếm các loại tour
       this.prisma.tour.count({ where: { agentId } }),
+      this.prisma.tour.count({
+        where: { agentId, status: TourStatus.OPEN },
+      }),
       // Tổng booking
       this.prisma.bookingTour.count({ where: { tour: { agentId } } }),
       // Doanh thu
@@ -164,6 +168,7 @@ export class DashboardService {
 
     return {
       totalTours: tourStats,
+      activeTours: activeTourCount,
       totalBookings: bookingStats,
       pendingBookings: statusMap.PENDING,
       confirmedBookings: statusMap.CONFIRMED,

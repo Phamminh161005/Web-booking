@@ -70,6 +70,65 @@ export declare class BookingController {
         tourId: number;
         userId: number;
     })[]>;
+    findAllForStaff(req: AuthRequest, status?: string): Promise<({
+        user: {
+            id: number;
+            email: string;
+            password: string;
+            fullName: string | null;
+            avatar: string | null;
+            createdAt: Date;
+            role: import("@prisma/client").$Enums.Role;
+            address: string | null;
+            membershipTier: string | null;
+            phone: string | null;
+            point: number;
+            updatedAt: Date;
+            status: import("@prisma/client").$Enums.UserStatus;
+        };
+        tour: {
+            destination: {
+                id: number;
+                name: string;
+                description: string | null;
+                image: string | null;
+            };
+        } & {
+            id: number;
+            createdAt: Date;
+            status: import("@prisma/client").$Enums.TourStatus;
+            name: string;
+            description: string | null;
+            image: string | null;
+            price: number;
+            startDate: Date;
+            slot: number | null;
+            duration: string | null;
+            destinationId: number;
+            agentId: number;
+        };
+    } & {
+        id: number;
+        status: import("@prisma/client").$Enums.BookingStatus;
+        bookingDate: Date;
+        guestCount: number;
+        totalPrice: number;
+        tripDate: Date;
+        tourId: number;
+        userId: number;
+    })[]>;
+    updateStatus(req: AuthRequest, id: number, body: {
+        status: string;
+    }): Promise<{
+        id: number;
+        status: import("@prisma/client").$Enums.BookingStatus;
+        bookingDate: Date;
+        guestCount: number;
+        totalPrice: number;
+        tripDate: Date;
+        tourId: number;
+        userId: number;
+    }>;
     findOne(req: AuthRequest, id: number): Promise<{
         user: {
             id: number;
@@ -122,57 +181,5 @@ export declare class BookingController {
     }>;
     remove(req: AuthRequest, id: number): Promise<{
         message: string;
-    }>;
-    findAllForStaff(req: AuthRequest, query: any): Promise<({
-        user: {
-            id: number;
-            email: string;
-            password: string;
-            fullName: string | null;
-            avatar: string | null;
-            createdAt: Date;
-            role: import("@prisma/client").$Enums.Role;
-            address: string | null;
-            membershipTier: string | null;
-            phone: string | null;
-            point: number;
-            updatedAt: Date;
-            status: import("@prisma/client").$Enums.UserStatus;
-        };
-        tour: {
-            id: number;
-            createdAt: Date;
-            status: import("@prisma/client").$Enums.TourStatus;
-            name: string;
-            description: string | null;
-            image: string | null;
-            price: number;
-            startDate: Date;
-            slot: number | null;
-            duration: string | null;
-            destinationId: number;
-            agentId: number;
-        };
-    } & {
-        id: number;
-        status: import("@prisma/client").$Enums.BookingStatus;
-        bookingDate: Date;
-        guestCount: number;
-        totalPrice: number;
-        tripDate: Date;
-        tourId: number;
-        userId: number;
-    })[]>;
-    updateStatus(req: AuthRequest, id: number, body: {
-        status: string;
-    }): Promise<{
-        id: number;
-        status: import("@prisma/client").$Enums.BookingStatus;
-        bookingDate: Date;
-        guestCount: number;
-        totalPrice: number;
-        tripDate: Date;
-        tourId: number;
-        userId: number;
     }>;
 }

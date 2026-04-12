@@ -8,6 +8,9 @@ type AuthUser = {
 export declare class TourService {
     private readonly prisma;
     constructor(prisma: PrismaService);
+    private normalizeCategoryIds;
+    private normalizeItineraries;
+    private assertStartDateRules;
     create(createTourDto: CreateTourDto, user: AuthUser): Promise<{
         reviews: ({
             user: {
@@ -58,8 +61,8 @@ export declare class TourService {
         itineraries: {
             id: number;
             tourId: number;
-            title: string;
             content: string;
+            title: string;
             day: number;
         }[];
     } & {
@@ -126,8 +129,8 @@ export declare class TourService {
         itineraries: {
             id: number;
             tourId: number;
-            title: string;
             content: string;
+            title: string;
             day: number;
         }[];
     } & {
@@ -144,7 +147,7 @@ export declare class TourService {
         destinationId: number;
         agentId: number;
     }>;
-    findAll(query: FilterTourDto): Promise<{
+    findAll(query: FilterTourDto, restrictToAgentId?: number): Promise<{
         data: ({
             bookings: {
                 id: number;
@@ -161,6 +164,11 @@ export declare class TourService {
                 name: string;
                 description: string | null;
                 image: string | null;
+            };
+            agent: {
+                id: number;
+                email: string;
+                fullName: string | null;
             };
             categories: ({
                 category: {
@@ -272,8 +280,8 @@ export declare class TourService {
         itineraries: {
             id: number;
             tourId: number;
-            title: string;
             content: string;
+            title: string;
             day: number;
         }[];
     } & {
@@ -364,8 +372,8 @@ export declare class TourService {
         itineraries: {
             id: number;
             tourId: number;
-            title: string;
             content: string;
+            title: string;
             day: number;
         }[];
     } & {

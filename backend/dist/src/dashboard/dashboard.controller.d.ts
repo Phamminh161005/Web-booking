@@ -67,6 +67,7 @@ export declare class DashboardController {
     }>;
     getAgentDashboard(req: any): Promise<{
         totalTours: number;
+        activeTours: number;
         totalBookings: number;
         pendingBookings: number;
         confirmedBookings: number;

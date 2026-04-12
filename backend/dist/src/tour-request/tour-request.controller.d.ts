@@ -6,27 +6,43 @@ export declare class TourRequestController {
     private readonly tourRequestService;
     constructor(tourRequestService: TourRequestService);
     create(req: AuthRequest, dto: CreateTourRequestDto): Promise<{
-        id: number;
-        status: import("@prisma/client").$Enums.RequestStatus;
+        user: {
+            id: number;
+            email: string;
+            fullName: string | null;
+        };
+    } & {
         destination: string;
-        startDate: Date;
-        userId: number;
         people: number;
         budget: number;
+        startDate: Date;
         endDate: Date;
         note: string | null;
+        status: import("@prisma/client").$Enums.RequestStatus;
+        approvedAt: Date | null;
+        id: number;
+        userId: number;
+        approvedById: number | null;
     }>;
-    findMy(req: AuthRequest): Promise<{
-        id: number;
-        status: import("@prisma/client").$Enums.RequestStatus;
+    findMy(req: AuthRequest): Promise<({
+        approvedBy: {
+            id: number;
+            email: string;
+            fullName: string | null;
+        } | null;
+    } & {
         destination: string;
-        startDate: Date;
-        userId: number;
         people: number;
         budget: number;
+        startDate: Date;
         endDate: Date;
         note: string | null;
-    }[]>;
+        status: import("@prisma/client").$Enums.RequestStatus;
+        approvedAt: Date | null;
+        id: number;
+        userId: number;
+        approvedById: number | null;
+    })[]>;
     findAll(req: AuthRequest, status?: string, search?: string): Promise<({
         user: {
             id: number;
@@ -34,26 +50,44 @@ export declare class TourRequestController {
             fullName: string | null;
             phone: string | null;
         };
+        approvedBy: {
+            id: number;
+            email: string;
+            fullName: string | null;
+        } | null;
     } & {
-        id: number;
-        status: import("@prisma/client").$Enums.RequestStatus;
         destination: string;
-        startDate: Date;
-        userId: number;
         people: number;
         budget: number;
+        startDate: Date;
         endDate: Date;
         note: string | null;
+        status: import("@prisma/client").$Enums.RequestStatus;
+        approvedAt: Date | null;
+        id: number;
+        userId: number;
+        approvedById: number | null;
     })[]>;
-    updateStatus(id: number, dto: UpdateTourRequestStatusDto): Promise<{
-        id: number;
-        status: import("@prisma/client").$Enums.RequestStatus;
+    updateStatus(req: AuthRequest, id: number, dto: UpdateTourRequestStatusDto): Promise<({
+        user: {
+            email: string;
+            fullName: string | null;
+        };
+        approvedBy: {
+            email: string;
+            fullName: string | null;
+        } | null;
+    } & {
         destination: string;
-        startDate: Date;
-        userId: number;
         people: number;
         budget: number;
+        startDate: Date;
         endDate: Date;
         note: string | null;
-    }>;
+        status: import("@prisma/client").$Enums.RequestStatus;
+        approvedAt: Date | null;
+        id: number;
+        userId: number;
+        approvedById: number | null;
+    }) | null>;
 }

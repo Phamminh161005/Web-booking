@@ -23,6 +23,11 @@ export declare class TourController {
                 description: string | null;
                 image: string | null;
             };
+            agent: {
+                id: number;
+                email: string;
+                fullName: string | null;
+            };
             categories: ({
                 category: {
                     id: number;
@@ -108,8 +113,8 @@ export declare class TourController {
         itineraries: {
             id: number;
             tourId: number;
-            title: string;
             content: string;
+            title: string;
             day: number;
         }[];
     } & {
@@ -143,6 +148,69 @@ export declare class TourController {
                 name: string;
                 description: string | null;
                 image: string | null;
+            };
+            agent: {
+                id: number;
+                email: string;
+                fullName: string | null;
+            };
+            categories: ({
+                category: {
+                    id: number;
+                    name: string;
+                    description: string | null;
+                };
+            } & {
+                id: number;
+                categoryId: number;
+                tourId: number;
+            })[];
+            images: {
+                id: number;
+                tourId: number;
+                url: string;
+            }[];
+        } & {
+            id: number;
+            createdAt: Date;
+            status: import("@prisma/client").$Enums.TourStatus;
+            name: string;
+            description: string | null;
+            image: string | null;
+            price: number;
+            startDate: Date;
+            slot: number | null;
+            duration: string | null;
+            destinationId: number;
+            agentId: number;
+        })[];
+        total: number;
+        currentPage: number;
+        itemsPerPage: number;
+        lastPage: number;
+    }>;
+    findMine(req: any, query: FilterTourDto): Promise<{
+        data: ({
+            bookings: {
+                id: number;
+                status: import("@prisma/client").$Enums.BookingStatus;
+                bookingDate: Date;
+                guestCount: number;
+                totalPrice: number;
+                tripDate: Date;
+                tourId: number;
+                userId: number;
+            }[];
+            destination: {
+                id: number;
+                name: string;
+                description: string | null;
+                image: string | null;
+            };
+            agent: {
+                id: number;
+                email: string;
+                fullName: string | null;
             };
             categories: ({
                 category: {
@@ -254,8 +322,8 @@ export declare class TourController {
         itineraries: {
             id: number;
             tourId: number;
-            title: string;
             content: string;
+            title: string;
             day: number;
         }[];
     } & {
@@ -346,8 +414,8 @@ export declare class TourController {
         itineraries: {
             id: number;
             tourId: number;
-            title: string;
             content: string;
+            title: string;
             day: number;
         }[];
     } & {
@@ -414,8 +482,8 @@ export declare class TourController {
         itineraries: {
             id: number;
             tourId: number;
-            title: string;
             content: string;
+            title: string;
             day: number;
         }[];
     } & {

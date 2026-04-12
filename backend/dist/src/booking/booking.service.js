@@ -96,6 +96,9 @@ let BookingService = class BookingService {
         if (role === client_1.Role.USER && booking.userId !== userId) {
             throw new common_1.ForbiddenException('Không có quyền xem booking này');
         }
+        if (role === client_1.Role.AGENT && booking.tour.agentId !== userId) {
+            throw new common_1.ForbiddenException('Không có quyền xem booking này');
+        }
         return booking;
     }
     async update(id, userId, role, dto) {
@@ -171,12 +174,19 @@ let BookingService = class BookingService {
         });
     }
     async findAllForStaff(userId, role, query) {
+        const statusFilter = query?.status === 'PENDING' ||
+            query?.status === 'CONFIRMED' ||
+            query?.status === 'CANCELLED'
+            ? { status: query.status }
+            : {};
+        const staffInclude = {
+            tour: { include: { destination: true } },
+            user: true,
+        };
         if (role === client_1.Role.ADMIN) {
             return this.prisma.bookingTour.findMany({
-                include: {
-                    tour: true,
-                    user: true,
-                },
+                where: { ...statusFilter },
+                include: staffInclude,
                 orderBy: {
                     bookingDate: 'desc',
                 },
@@ -185,14 +195,12 @@ let BookingService = class BookingService {
         if (role === client_1.Role.AGENT) {
             return this.prisma.bookingTour.findMany({
                 where: {
+                    ...statusFilter,
                     tour: {
                         agentId: userId,
                     },
                 },
-                include: {
-                    tour: true,
-                    user: true,
-                },
+                include: staffInclude,
                 orderBy: {
                     bookingDate: 'desc',
                 },
