@@ -20,6 +20,7 @@ const roles_decorator_1 = require("../auth/decorators/roles.decorator");
 const tour_request_service_1 = require("./tour-request.service");
 const create_tour_request_dto_1 = require("./dto/create-tour-request.dto");
 const update_tour_request_status_dto_1 = require("./dto/update-tour-request-status.dto");
+const agent_respond_tour_request_dto_1 = require("./dto/agent-respond-tour-request.dto");
 let TourRequestController = class TourRequestController {
     tourRequestService;
     constructor(tourRequestService) {
@@ -36,6 +37,12 @@ let TourRequestController = class TourRequestController {
     }
     updateStatus(req, id, dto) {
         return this.tourRequestService.updateStatus(id, dto, {
+            id: req.user.id,
+            role: req.user.role,
+        });
+    }
+    agentResponse(req, id, dto) {
+        return this.tourRequestService.agentRespond(id, dto, {
             id: req.user.id,
             role: req.user.role,
         });
@@ -71,7 +78,7 @@ __decorate([
 ], TourRequestController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Patch)(':id/status'),
-    (0, roles_decorator_1.Roles)('ADMIN', 'AGENT'),
+    (0, roles_decorator_1.Roles)('ADMIN'),
     __param(0, (0, common_1.Request)()),
     __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(2, (0, common_1.Body)()),
@@ -79,6 +86,16 @@ __decorate([
     __metadata("design:paramtypes", [Object, Number, update_tour_request_status_dto_1.UpdateTourRequestStatusDto]),
     __metadata("design:returntype", void 0)
 ], TourRequestController.prototype, "updateStatus", null);
+__decorate([
+    (0, common_1.Patch)(':id/agent-response'),
+    (0, roles_decorator_1.Roles)('AGENT'),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Number, agent_respond_tour_request_dto_1.AgentRespondTourRequestDto]),
+    __metadata("design:returntype", void 0)
+], TourRequestController.prototype, "agentResponse", null);
 exports.TourRequestController = TourRequestController = __decorate([
     (0, common_1.Controller)('tour-requests'),
     (0, common_1.UseGuards)((0, passport_1.AuthGuard)('jwt'), roles_guard_1.RolesGuard),

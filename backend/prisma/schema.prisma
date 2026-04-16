@@ -184,6 +184,8 @@ enum TourStatus {
 enum RequestStatus {
   PENDING
   APPROVED
+  QUOTED
+  AGENT_REJECTED
   REJECTED
 }
 enum PaymentStatus {

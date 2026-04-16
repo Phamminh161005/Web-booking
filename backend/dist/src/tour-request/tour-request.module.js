@@ -10,14 +10,15 @@ exports.TourRequestModule = void 0;
 const common_1 = require("@nestjs/common");
 const tour_request_controller_1 = require("./tour-request.controller");
 const tour_request_service_1 = require("./tour-request.service");
-const mail_service_1 = require("../mail/mail.service");
+const mail_module_1 = require("../mail/mail.module");
 let TourRequestModule = class TourRequestModule {
 };
 exports.TourRequestModule = TourRequestModule;
 exports.TourRequestModule = TourRequestModule = __decorate([
     (0, common_1.Module)({
+        imports: [mail_module_1.MailModule],
         controllers: [tour_request_controller_1.TourRequestController],
-        providers: [tour_request_service_1.TourRequestService, mail_service_1.MailService],
+        providers: [tour_request_service_1.TourRequestService],
     })
 ], TourRequestModule);
 //# sourceMappingURL=tour-request.module.js.map

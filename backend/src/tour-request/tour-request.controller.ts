@@ -17,6 +17,7 @@ import type { AuthRequest } from '../auth/interfaces/auth-request.interface';
 import { TourRequestService } from './tour-request.service';
 import { CreateTourRequestDto } from './dto/create-tour-request.dto';
 import { UpdateTourRequestStatusDto } from './dto/update-tour-request-status.dto';
+import { AgentRespondTourRequestDto } from './dto/agent-respond-tour-request.dto';
 
 @Controller('tour-requests')
 @UseGuards(AuthGuard('jwt'), RolesGuard)
@@ -51,13 +52,26 @@ export class TourRequestController {
   }
 
   @Patch(':id/status')
-  @Roles('ADMIN', 'AGENT')
+  @Roles('ADMIN')
   updateStatus(
     @Request() req: AuthRequest,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateTourRequestStatusDto,
   ) {
     return this.tourRequestService.updateStatus(id, dto, {
+      id: req.user.id,
+      role: req.user.role,
+    });
+  }
+
+  @Patch(':id/agent-response')
+  @Roles('AGENT')
+  agentResponse(
+    @Request() req: AuthRequest,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AgentRespondTourRequestDto,
+  ) {
+    return this.tourRequestService.agentRespond(id, dto, {
       id: req.user.id,
       role: req.user.role,
     });

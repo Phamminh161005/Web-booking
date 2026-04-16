@@ -2,6 +2,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { MailService } from 'src/mail/mail.service';
 import { CreateTourRequestDto } from './dto/create-tour-request.dto';
 import { UpdateTourRequestStatusDto } from './dto/update-tour-request-status.dto';
+import { AgentRespondTourRequestDto } from './dto/agent-respond-tour-request.dto';
 export declare class TourRequestService {
     private readonly prisma;
     private readonly mailService;
@@ -14,16 +15,16 @@ export declare class TourRequestService {
             fullName: string | null;
         };
     } & {
+        id: number;
+        status: import("@prisma/client").$Enums.RequestStatus;
         destination: string;
+        startDate: Date;
+        userId: number;
         people: number;
         budget: number;
-        startDate: Date;
         endDate: Date;
         note: string | null;
-        status: import("@prisma/client").$Enums.RequestStatus;
         approvedAt: Date | null;
-        id: number;
-        userId: number;
         approvedById: number | null;
     }>;
     findMyRequests(userId: number): Promise<({
@@ -33,16 +34,16 @@ export declare class TourRequestService {
             fullName: string | null;
         } | null;
     } & {
+        id: number;
+        status: import("@prisma/client").$Enums.RequestStatus;
         destination: string;
+        startDate: Date;
+        userId: number;
         people: number;
         budget: number;
-        startDate: Date;
         endDate: Date;
         note: string | null;
-        status: import("@prisma/client").$Enums.RequestStatus;
         approvedAt: Date | null;
-        id: number;
-        userId: number;
         approvedById: number | null;
     })[]>;
     findAll(status?: string, search?: string): Promise<({
@@ -58,16 +59,16 @@ export declare class TourRequestService {
             fullName: string | null;
         } | null;
     } & {
+        id: number;
+        status: import("@prisma/client").$Enums.RequestStatus;
         destination: string;
+        startDate: Date;
+        userId: number;
         people: number;
         budget: number;
-        startDate: Date;
         endDate: Date;
         note: string | null;
-        status: import("@prisma/client").$Enums.RequestStatus;
         approvedAt: Date | null;
-        id: number;
-        userId: number;
         approvedById: number | null;
     })[]>;
     findAllForRole(userRole: string, userId: number, status?: string, search?: string): Promise<({
@@ -83,16 +84,16 @@ export declare class TourRequestService {
             fullName: string | null;
         } | null;
     } & {
+        id: number;
+        status: import("@prisma/client").$Enums.RequestStatus;
         destination: string;
+        startDate: Date;
+        userId: number;
         people: number;
         budget: number;
-        startDate: Date;
         endDate: Date;
         note: string | null;
-        status: import("@prisma/client").$Enums.RequestStatus;
         approvedAt: Date | null;
-        id: number;
-        userId: number;
         approvedById: number | null;
     })[]>;
     updateStatus(id: number, dto: UpdateTourRequestStatusDto, actor?: {
@@ -104,20 +105,29 @@ export declare class TourRequestService {
             fullName: string | null;
         };
         approvedBy: {
+            id: number;
             email: string;
             fullName: string | null;
         } | null;
     } & {
+        id: number;
+        status: import("@prisma/client").$Enums.RequestStatus;
         destination: string;
+        startDate: Date;
+        userId: number;
         people: number;
         budget: number;
-        startDate: Date;
         endDate: Date;
         note: string | null;
-        status: import("@prisma/client").$Enums.RequestStatus;
         approvedAt: Date | null;
-        id: number;
-        userId: number;
         approvedById: number | null;
     }) | null>;
+    agentRespond(id: number, dto: AgentRespondTourRequestDto, actor: {
+        id: number;
+        role: string;
+    }): Promise<{
+        ok: boolean;
+        message: string;
+    }>;
+    private pickTopAgenciesForRequest;
 }

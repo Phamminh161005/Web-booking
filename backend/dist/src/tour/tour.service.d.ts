@@ -61,8 +61,8 @@ export declare class TourService {
         itineraries: {
             id: number;
             tourId: number;
-            content: string;
             title: string;
+            content: string;
             day: number;
         }[];
     } & {
@@ -129,8 +129,8 @@ export declare class TourService {
         itineraries: {
             id: number;
             tourId: number;
-            content: string;
             title: string;
+            content: string;
             day: number;
         }[];
     } & {
@@ -280,8 +280,8 @@ export declare class TourService {
         itineraries: {
             id: number;
             tourId: number;
-            content: string;
             title: string;
+            content: string;
             day: number;
         }[];
     } & {
@@ -372,8 +372,8 @@ export declare class TourService {
         itineraries: {
             id: number;
             tourId: number;
-            content: string;
             title: string;
+            content: string;
             day: number;
         }[];
     } & {

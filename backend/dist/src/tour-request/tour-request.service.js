@@ -39,28 +39,6 @@ let TourRequestService = TourRequestService_1 = class TourRequestService {
                 },
             },
         });
-        const agents = await this.prisma.user.findMany({
-            where: { role: 'AGENT' },
-            select: { email: true },
-        });
-        const agentEmails = agents
-            .map((a) => a.email)
-            .filter((e) => Boolean(e?.trim()));
-        if (agentEmails.length > 0) {
-            void this.mailService
-                .notifyAgentsNewTourRequest(agentEmails, {
-                requestId: row.id,
-                destination: row.destination,
-                people: row.people,
-                budget: row.budget,
-                startDate: row.startDate,
-                endDate: row.endDate,
-                note: row.note,
-                customerName: row.user.fullName,
-                customerEmail: row.user.email,
-            })
-                .catch((err) => this.logger.error('Gửi email thông báo cho agent thất bại', err));
-        }
         return row;
     }
     async findMyRequests(userId) {
@@ -78,7 +56,9 @@ let TourRequestService = TourRequestService_1 = class TourRequestService {
         return this.prisma.tourRequest.findMany({
             where: {
                 ...(status
-                    ? { status: status }
+                    ? {
+                        status: status,
+                    }
                     : {}),
                 ...(search
                     ? {
@@ -115,7 +95,9 @@ let TourRequestService = TourRequestService_1 = class TourRequestService {
                 where: {
                     userId,
                     ...(status
-                        ? { status: status }
+                        ? {
+                            status: status,
+                        }
                         : {}),
                     ...(search
                         ? {
@@ -183,11 +165,38 @@ let TourRequestService = TourRequestService_1 = class TourRequestService {
                             select: { email: true, fullName: true },
                         },
                         approvedBy: {
-                            select: { fullName: true, email: true },
+                            select: { id: true, fullName: true, email: true },
                         },
                     },
                 });
             });
+            if (!updated) {
+                throw new common_1.NotFoundException('Không tìm thấy yêu cầu tour sau khi duyệt');
+            }
+            try {
+                const topAgents = await this.pickTopAgenciesForRequest(updated.id);
+                const agencyEmails = topAgents
+                    .map((a) => a.email)
+                    .filter((e) => Boolean(e?.trim()));
+                if (agencyEmails.length > 0) {
+                    void this.mailService
+                        .notifyAgentsNewTourRequest(agencyEmails, {
+                        requestId: updated.id,
+                        destination: updated.destination,
+                        people: updated.people,
+                        budget: updated.budget,
+                        startDate: updated.startDate,
+                        endDate: updated.endDate,
+                        note: updated.note,
+                        customerName: updated.user?.fullName ?? null,
+                        customerEmail: updated.user?.email ?? null,
+                    })
+                        .catch((err) => this.logger.error('Gửi email thông báo yêu cầu tour cho đại lý thất bại', err));
+                }
+            }
+            catch (err) {
+                this.logger.error('Lỗi khi phân bổ đại lý cho yêu cầu tour đã duyệt', err);
+            }
             if (updated?.user?.email) {
                 void this.mailService
                     .sendTourRequestApprovedToUser(updated.user.email, {
@@ -235,6 +244,134 @@ let TourRequestService = TourRequestService_1 = class TourRequestService {
             });
         }
         throw new common_1.BadRequestException('Trạng thái không hợp lệ');
+    }
+    async agentRespond(id, dto, actor) {
+        if (actor.role !== 'AGENT') {
+            throw new common_1.ForbiddenException('Chỉ đại lý mới có quyền phản hồi báo giá');
+        }
+        const request = await this.prisma.tourRequest.findUnique({
+            where: { id },
+            include: {
+                user: {
+                    select: { email: true, fullName: true },
+                },
+            },
+        });
+        if (!request) {
+            throw new common_1.NotFoundException('Không tìm thấy yêu cầu tour');
+        }
+        if (request.status !== 'APPROVED') {
+            throw new common_1.BadRequestException('Chỉ có thể báo giá/từ chối khi yêu cầu đã được admin duyệt');
+        }
+        const agent = await this.prisma.user.findUnique({
+            where: { id: actor.id },
+            select: { fullName: true, email: true },
+        });
+        const agencyName = agent?.fullName || agent?.email || `Đại lý #${actor.id}`;
+        if (!request.user?.email) {
+            throw new common_1.BadRequestException('Khách hàng chưa có email để nhận phản hồi');
+        }
+        if (dto.action === 'QUOTE') {
+            if (dto.price == null || dto.price < 0) {
+                throw new common_1.BadRequestException('Vui lòng nhập giá báo hợp lệ');
+            }
+            if (!dto.itinerary?.trim()) {
+                throw new common_1.BadRequestException('Vui lòng nhập lịch trình dự kiến');
+            }
+            await this.mailService.notifyUserQuoteSubmitted(request.user.email, {
+                requestId: request.id,
+                agencyName,
+                price: Number(dto.price),
+                itinerary: dto.itinerary,
+                destination: request.destination,
+                startDate: request.startDate,
+                endDate: request.endDate,
+            });
+            await this.prisma.tourRequest.update({
+                where: { id: request.id },
+                data: { status: 'QUOTED' },
+            });
+            return {
+                ok: true,
+                message: 'Đã gửi báo giá và lịch trình tới khách hàng qua email.',
+            };
+        }
+        await this.mailService.notifyUserQuoteRejected(request.user.email, {
+            requestId: request.id,
+            agencyName,
+            destination: request.destination,
+            reason: dto.note ?? null,
+        });
+        await this.prisma.tourRequest.update({
+            where: { id: request.id },
+            data: { status: 'AGENT_REJECTED' },
+        });
+        return {
+            ok: true,
+            message: 'Đã gửi email thông báo từ chối xử lý yêu cầu cho khách hàng.',
+        };
+    }
+    async pickTopAgenciesForRequest(requestId) {
+        const request = await this.prisma.tourRequest.findUnique({
+            where: { id: requestId },
+        });
+        if (!request) {
+            throw new common_1.NotFoundException('Không tìm thấy yêu cầu tour');
+        }
+        const agents = await this.prisma.user.findMany({
+            where: { role: 'AGENT' },
+            select: {
+                id: true,
+                email: true,
+                fullName: true,
+                tours: {
+                    include: {
+                        destination: true,
+                        reviews: true,
+                    },
+                },
+            },
+        });
+        if (!agents.length)
+            return [];
+        const scored = agents.map((agent) => {
+            const allReviews = agent.tours.flatMap((t) => t.reviews ?? []);
+            const ratingAvg = allReviews.length > 0
+                ? allReviews.reduce((sum, r) => sum + r.rating, 0) /
+                    allReviews.length
+                : 0;
+            const ratingScore = ratingAvg / 5;
+            const destinationLower = request.destination.toLowerCase();
+            const expertiseCount = agent.tours.filter((t) => t.destination?.name?.toLowerCase().includes(destinationLower)).length;
+            const prices = agent.tours.map((t) => t.price).filter((p) => p != null);
+            const avgPrice = prices.length > 0
+                ? prices.reduce((sum, p) => sum + Number(p), 0) / prices.length
+                : 0;
+            let priceScore = 0;
+            if (request.budget > 0 && avgPrice > 0) {
+                const diffRatio = Math.abs(avgPrice - request.budget) / request.budget;
+                priceScore = 1 / (1 + diffRatio);
+            }
+            const totalScore = ratingScore * 0.5 +
+                (expertiseCount > 0 ? expertiseCount : 0) * 0.3 +
+                priceScore * 0.2;
+            return {
+                ...agent,
+                _metrics: {
+                    ratingScore,
+                    expertiseCount,
+                    priceScore,
+                    totalScore,
+                },
+            };
+        });
+        const maxExpertise = Math.max(...scored.map((a) => a._metrics.expertiseCount), 1);
+        scored.sort((a, b) => (b._metrics.totalScore ?? 0) - (a._metrics.totalScore ?? 0));
+        return scored.slice(0, 3).map((a) => ({
+            id: a.id,
+            email: a.email,
+            fullName: a.fullName,
+        }));
     }
 };
 exports.TourRequestService = TourRequestService;

@@ -9,14 +9,27 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.MailModule = void 0;
 const common_1 = require("@nestjs/common");
 const mail_service_1 = require("./mail.service");
+const bullmq_1 = require("@nestjs/bullmq");
+const mail_processor_1 = require("./mail.processor");
 let MailModule = class MailModule {
 };
 exports.MailModule = MailModule;
 exports.MailModule = MailModule = __decorate([
     (0, common_1.Global)(),
     (0, common_1.Module)({
-        providers: [mail_service_1.MailService],
-        exports: [mail_service_1.MailService],
+        imports: [
+            bullmq_1.BullModule.forRoot({
+                connection: {
+                    host: process.env.REDIS_HOST || '127.0.0.1',
+                    port: Number(process.env.REDIS_PORT) || 6379,
+                },
+            }),
+            bullmq_1.BullModule.registerQueue({
+                name: 'mail-queue',
+            }),
+        ],
+        providers: [mail_service_1.MailService, mail_processor_1.MailProcessor],
+        exports: [mail_service_1.MailService, bullmq_1.BullModule],
     })
 ], MailModule);
 //# sourceMappingURL=mail.module.js.map
