@@ -1,0 +1,118 @@
+.admin-header {
+  height: 80px;
+  background: #ffffff;
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+/* Header Left */
+.header-left h4 {
+  font-size: 1.25rem;
+  color: #1a3761;
+}
+
+/* Header Right */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+/* Search Box */
+.header-search {
+  position: relative;
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 8px 15px;
+  display: flex;
+  align-items: center;
+  width: 300px;
+  border: 1px solid #eee;
+  transition: 0.3s;
+}
+
+.header-search:focus-within {
+  background: #fff;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.header-search input {
+  border: none;
+  background: transparent;
+  outline: none;
+  margin-left: 10px;
+  font-size: 14px;
+  width: 100%;
+}
+
+.search-icon {
+  color: #adb5bd;
+  font-size: 14px;
+}
+
+.search-shortcut {
+  font-size: 10px;
+  background: #fff;
+  border: 1px solid #dee2e6;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #adb5bd;
+  font-weight: bold;
+}
+
+/* Actions */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.action-item {
+  font-size: 20px;
+  color: #64748b;
+  cursor: pointer;
+  position: relative;
+  transition: 0.2s;
+}
+
+.action-item:hover {
+  color: #1a3761;
+  transform: translateY(-2px);
+}
+
+.dot-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  background: #dee2e6;
+}
+
+.system-status {
+  display: flex;
+  align-items: center;
+  background: #f0fdf4;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid #dcfce7;
+}
+
+/* Tiện ích */
+.text-navy {
+  color: #1a3761;
+}

@@ -1,0 +1,54 @@
+/* Màu sắc đặc biệt */
+.text-orange {
+  color: #f4a261;
+}
+.bg-orange-light {
+  background-color: #fef1e6;
+}
+.btn-light-blue {
+  background-color: #f0f7ff;
+  color: #007bff;
+  border: none;
+}
+.btn-light-blue:hover {
+  background-color: #e1efff;
+}
+
+/* Thẻ Featured */
+.featured-image-wrapper {
+  flex: 0 0 350px; /* Độ rộng ảnh bên trái */
+}
+.featured-img {
+  width: 100%;
+  height: 500px;
+  object-fit: cover;
+}
+
+/* Grid thông tin */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+/* Typography */
+.italic {
+  font-style: italic;
+}
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Nút chính */
+.btn-primary {
+  background: linear-gradient(135deg, #4b7bec, #3867d6);
+  border: none;
+  transition: transform 0.2s;
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(75, 123, 236, 0.3);
+}

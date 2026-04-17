@@ -1,0 +1,49 @@
+/* Bo góc hình ảnh */
+.img-custom {
+  transition: transform 0.5s ease;
+  object-fit: cover;
+}
+
+.card-custom:hover .img-custom {
+  transform: scale(1.1);
+}
+
+.card-custom {
+  overflow: hidden;
+  border-radius: 1rem !important;
+}
+
+/* Tùy chỉnh nút điều hướng Swiper */
+.destination-slider .swiper-button-next,
+.destination-slider .swiper-button-prev {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.3);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.destination-slider .swiper-button-next:after,
+.destination-slider .swiper-button-prev:after {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* Overlay gradient để text rõ hơn */
+.overlay-custom {
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.7) 0%,
+    rgba(0, 0, 0, 0) 50%
+  );
+  transition: 0.3s;
+}
+
+.title-custom {
+  text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Padding cho pagination tránh bị dính vào card */
+.swiper-pagination {
+  bottom: 0px !important;
+}

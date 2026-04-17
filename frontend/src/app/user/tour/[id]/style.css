@@ -1,0 +1,189 @@
+/* Màu sắc chủ đạo */
+.text-navy {
+  color: #1a3761;
+}
+
+.btn-navy {
+  background-color: #1a3761;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.btn-navy:hover {
+  background-color: #0d2546;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(26, 55, 97, 0.3);
+}
+
+/* Bố cục lưới ảnh (Grid Image) */
+.tour-image-section {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+  height: 450px;
+}
+
+/* Main image bự bên trái */
+.main-image-wrapper {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+}
+
+/* Cột 3 ảnh nhỏ bên phải */
+.sub-images-wrapper {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 10px;
+  height: 100%;
+}
+
+.sub-image-item {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Hover hiệu ứng ảnh */
+.main-image-wrapper img,
+.sub-image-item img {
+  transition: transform 0.5s ease;
+}
+
+.main-image-wrapper:hover img,
+.sub-image-item:hover img {
+  transform: scale(1.05);
+}
+
+/* Overlay khi có nhiều ảnh */
+.view-all-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 2;
+}
+
+/* Section và Itinerary (Lịch trình) */
+.section-title {
+  border-left: 4px solid #1a3761;
+  padding-left: 15px;
+  color: #1a3761;
+}
+
+/* Custom Timeline cho lịch trình */
+.itinerary-item {
+  position: relative;
+  padding-bottom: 20px;
+}
+
+/* Đường kẻ dọc nối các ngày */
+.itinerary-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 0;
+  width: 2px;
+  background: #e9ecef;
+}
+
+/* Chấm tròn đầu dòng */
+.itinerary-item::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1a3761;
+  z-index: 1;
+}
+
+/* Box Bao gồm / Không bao gồm */
+.box-inclusion {
+  background-color: #f0fdf4; /* Xanh lá nhạt */
+  border: 1px solid #dcfce7;
+}
+
+.box-exclusion {
+  background-color: #fef2f2; /* Đỏ nhạt */
+  border: 1px solid #fee2e2;
+}
+
+/* Card đặt tour */
+.booking-card {
+  border-top: 5px solid #1a3761 !important;
+  background-color: #ffffff;
+  position: sticky;
+  top: 100px;
+}
+
+.booking-field {
+  transition: border-color 0.3s;
+}
+
+.booking-field:hover {
+  border-color: #1a3761 !important;
+}
+
+/* Responsive cho mobile */
+@media (max-width: 768px) {
+  .tour-image-section {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .sub-images-wrapper {
+    display: none; /* Ẩn các ảnh nhỏ trên mobile để đỡ rối */
+  }
+  .main-image-wrapper {
+    height: 250px;
+    border-radius: 12px !important;
+  }
+}
+
+/* Tiện ích */
+.x-small {
+  font-size: 12px;
+}
+.italic {
+  font-style: italic;
+}
+.text-navy {
+  color: #1a3761;
+}
+.uppercase {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+/* Box Bao gồm (Inclusion) */
+.box-inclusion {
+  background-color: #f0fdf4 !important; /* Xanh lá cực nhạt */
+  border: 1px solid #bbf7d0 !important;
+}
+.box-inclusion h6 {
+  color: #15803d; /* Màu chữ xanh đậm cho tiêu đề */
+}
+
+/* Box Không bao gồm (Exclusion) */
+.box-exclusion {
+  background-color: #fef2f2 !important; /* Đỏ cực nhạt */
+  border: 1px solid #fecaca !important;
+}
+.box-exclusion h6 {
+  color: #b91c1c; /* Màu chữ đỏ đậm cho tiêu đề */
+}
+
+/* Tùy chỉnh icon list */
+.list-unstyled li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}

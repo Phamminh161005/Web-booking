@@ -1,0 +1,177 @@
+/* Container tổng */
+.user-table {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+  border: 1px solid #f0f2f5;
+  margin-top: 20px;
+}
+
+/* Tab điều hướng */
+.tabs {
+  display: flex;
+  gap: 25px;
+  padding: 20px 25px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.tab {
+  font-size: 14px;
+  font-weight: 600;
+  color: #94a3b8;
+  cursor: pointer;
+  position: relative;
+  padding-bottom: 5px;
+  transition: all 0.3s;
+}
+
+.tab.active {
+  color: #4361ee;
+}
+
+.tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: -21px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: #4361ee;
+  border-radius: 3px 3px 0 0;
+}
+
+/* Cấu trúc Grid cho Bảng */
+.table-header,
+.table-row {
+  display: grid;
+  grid-template-columns: 2.5fr 2fr 1.2fr 1.2fr 1fr;
+  align-items: center;
+  padding: 16px 25px;
+}
+
+.table-header {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.table-row {
+  border-bottom: 1px solid #f8fafc;
+  transition: background 0.2s;
+}
+
+.table-row:hover {
+  background: #fcfdfe;
+}
+
+/* Avatar hiện đại */
+.user img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.user strong {
+  font-size: 15px;
+  color: #1e293b;
+  display: block;
+}
+
+.user p {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* Badge vai trò chuyên nghiệp */
+.badge-role {
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.badge-role.user {
+  background: #eef2ff;
+  color: #4338ca;
+}
+.badge-role.agent {
+  background: #fff7ed;
+  color: #c2410c;
+}
+.badge-role.admin {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Trạng thái */
+.status {
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.status.active {
+  color: #10b981;
+}
+.status.blocked {
+  color: #f43f5e;
+}
+
+/* --- NÚT BẤM BUTTON CAO CẤP --- */
+.btn-status {
+  border: none;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 90px;
+}
+
+/* Nút Khóa (Khi đang hoạt động) */
+.btn-lock {
+  background: rgba(244, 63, 94, 0.1);
+  color: #f43f5e;
+}
+
+.btn-lock:hover {
+  background: #f43f5e;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(244, 63, 94, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Nút Mở (Khi đang bị khóa) */
+.btn-unlock {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+}
+
+.btn-unlock:hover {
+  background: #10b981;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Tiện ích */
+.text-end {
+  text-align: right;
+}
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

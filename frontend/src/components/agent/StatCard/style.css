@@ -1,0 +1,29 @@
+.stat-card {
+  transition: transform 0.2s ease-in-out;
+  border-radius: 18px !important; /* Bo góc lớn cho card */
+}
+
+.stat-card:hover {
+  transform: translateY(-5px); /* Hiệu ứng nổi nhẹ khi di chuột */
+}
+
+.stat-label {
+  letter-spacing: 0.3px;
+  text-transform: none; /* Giữ nguyên hoa thường cho tinh tế */
+}
+
+.stat-value {
+  font-family: "Inter", sans-serif; /* Hoặc font không chân bạn đang dùng */
+  font-size: 1.5rem;
+  color: #2d3436;
+}
+
+/* Tùy chỉnh icon box nếu không dùng inline style */
+.icon-box i {
+  line-height: 0;
+}
+
+/* Trend badge */
+.stat-trend {
+  white-space: nowrap;
+}

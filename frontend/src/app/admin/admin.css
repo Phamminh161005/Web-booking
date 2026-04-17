@@ -1,0 +1,105 @@
+.admin-dashboard-wrapper {
+  padding: 20px;
+  background-color: #f1f5f9; /* Màu nền nhạt theo ảnh */
+  min-height: 100vh;
+}
+
+/* Kiểu Card mới */
+.dashboard-card {
+  background: #ffffff;
+  border-radius: 24px; /* Bo tròn lớn theo thiết kế */
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  height: 100%;
+  border: none;
+}
+
+/* Tiêu đề & Chữ */
+.fw-bold {
+  color: #1e293b;
+}
+.text-muted {
+  color: #64748b !important;
+}
+
+/* Custom Select & Buttons */
+.select-custom {
+  width: auto;
+  border-radius: 12px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 14px;
+  padding: 8px 16px;
+}
+
+.btn-export {
+  background-color: #dbeafe;
+  color: #2563eb;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 13px;
+  transition: 0.3s;
+}
+
+.btn-export:hover {
+  background-color: #2563eb;
+  color: #fff;
+}
+
+.btn-link-custom {
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Animation mượt mà */
+.animate-in {
+  animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* Tổng thể layout */
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+}
+
+/* Phần nội dung chính bên phải */
+.admin-main-content {
+  flex: 1;
+  /* Quan trọng: Phải bằng width của Sidebar đã làm ở bước trước */
+  margin-left: 260px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* Tránh vỡ layout khi nội dung bên trong quá rộng */
+}
+
+/* Sidebar (Đảm bảo các thuộc tính này đã có ở file Sidebar css) */
+.admin-sidebar {
+  width: 260px;
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+}
+
+/* Header (Đảm bảo nó không bị lệch khi cuộn) */
+.admin-header {
+  width: 100%;
+  /* Nếu header dùng fixed thì cũng phải có margin-left: 260px và width: calc(100% - 260px) */
+  /* Nhưng tốt nhất nên để mặc định (static/sticky) bên trong .admin-main-content */
+}

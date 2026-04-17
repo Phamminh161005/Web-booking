@@ -1,0 +1,12 @@
+.agent-btn {
+  border-radius: 10px;
+  background: transparent;
+  border: 2px solid #c5d1e4;
+  color: #c7ceef;
+  transition: 0.3s;
+}
+
+.agent-btn:hover {
+  background: #6ec0ff;
+  color: white;
+}

@@ -1,0 +1,25 @@
+.tour-page {
+  padding: 20px 25px;
+}
+
+.tour-header {
+  background: white;
+  padding: 20px 25px;
+  border-radius: 12px;
+}
+
+.tour-sub {
+  font-size: 12px;
+  color: #b45309;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.tour-header h2 {
+  font-weight: 700;
+}
+
+.tour-header .btn {
+  padding: 10px 20px;
+  border-radius: 10px;
+}

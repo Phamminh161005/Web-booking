@@ -1,0 +1,81 @@
+/* Stats Components */
+.revenue-card {
+  background: linear-gradient(135deg, #5179b1 0%, #315383 100%);
+  min-height: 180px;
+}
+
+.chart-bg-icon {
+  position: absolute;
+  right: -10px;
+  bottom: -20px;
+  font-size: 100px;
+  opacity: 0.1;
+  transform: rotate(-15deg);
+}
+
+.bg-soft-orange {
+  background-color: #fff4e6;
+}
+
+.x-small {
+  font-size: 11px;
+}
+
+/* Giả lập biểu đồ tròn bằng CSS */
+.circular-progress {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, white 79%, transparent 80% 100%),
+    conic-gradient(#315383 85%, #e9ecef 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-value {
+  font-size: 18px;
+  color: #315383;
+}
+
+/* Filter Styling */
+.form-select,
+.form-control {
+  height: 42px;
+  font-size: 14px;
+}
+
+.input-group-text {
+  color: #adb5bd;
+}
+
+.btn-dark-blue {
+  background-color: #315383;
+  border: none;
+}
+
+.btn-dark-blue:hover {
+  background-color: #264269;
+}
+
+.border-dashed {
+  border: 2px dashed #dee2e6;
+}
+
+/* Insight Card (giống ảnh mẫu phần dưới) */
+.insight-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 40px 25px 25px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+}
+
+/* Badge mini trong table */
+.status-badge {
+  padding: 5px 12px;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+}

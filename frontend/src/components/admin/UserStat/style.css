@@ -1,0 +1,52 @@
+/* STATS */
+.user-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat-card-v2 {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: 0.2s;
+}
+
+.stat-card-v2:hover {
+  transform: translateY(-3px);
+}
+
+/* HEADER */
+.stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #888;
+  font-size: 13px;
+}
+
+/* ICON */
+.icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #eef2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* VALUE */
+.stat-card-v2 h2 {
+  margin: 10px 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* SUB TEXT */
+.sub {
+  font-size: 13px;
+  color: #2ecc71;
+}

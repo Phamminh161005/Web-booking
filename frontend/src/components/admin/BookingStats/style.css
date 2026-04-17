@@ -1,0 +1,57 @@
+.booking-stats-container {
+  --primary-color: #4361ee;
+}
+
+.bg-primary-subtle {
+  background-color: #eef2ff !important;
+}
+.bg-warning-subtle {
+  background-color: #fff9db !important;
+}
+
+/* CSS cho vòng tròn tiến độ động */
+.circular-progress-bar {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.5s ease-in-out;
+}
+
+.inner-circle {
+  width: 70px;
+  height: 70px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-value {
+  font-size: 1.1rem;
+}
+
+.revenue-card {
+  background: linear-gradient(135deg, #4361ee 0%, #7209b7 100%);
+  min-height: 180px;
+}
+
+.chart-bg-icon {
+  position: absolute;
+  right: -10px;
+  bottom: -20px;
+  font-size: 5rem;
+  transform: rotate(-15deg);
+  pointer-events: none;
+}
+
+.small-stat-card {
+  transition: transform 0.2s ease;
+}
+
+.small-stat-card:hover {
+  transform: translateX(5px);
+}

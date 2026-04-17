@@ -1,0 +1,81 @@
+.favorite-icon {
+  position: relative;
+  cursor: pointer;
+}
+.favorite-icon i {
+  color: #999;
+  transition: 0.3s;
+}
+
+.favorite-icon:hover i {
+  color: red;
+  transform: scale(1.15);
+}
+
+/* tooltip */
+.favorite-tooltip {
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(4px);
+  color: rgba(0, 0, 0, 0.782);
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  opacity: 0;
+  white-space: nowrap;
+  transition: 0.2s;
+}
+
+.favorite-icon:hover .favorite-tooltip {
+  opacity: 1;
+}
+
+.nav-text {
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.nav-text:hover {
+  color: #3a5fc6;
+}
+.nav-text.active {
+  color: #0566ce;
+  font-weight: bold;
+  border-bottom: 2px solid #0566ce;
+}
+.user-menu {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px 0;
+  min-width: 150px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* item chung */
+.menu-item {
+  display: block;
+  padding: 10px 16px;
+  text-decoration: none;
+  color: #333;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+/*  hover xám */
+.menu-item:hover {
+  background: #f5f5f5;
+}
+
+/* logout riêng */
+.logout {
+  color: red;
+}

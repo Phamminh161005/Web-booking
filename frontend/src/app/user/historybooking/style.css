@@ -1,0 +1,56 @@
+.text-navy {
+  color: #1a3761;
+}
+.bg-navy {
+  background-color: #1a3761;
+}
+.btn-brown {
+  background-color: #8d6e63;
+  color: white;
+  border-radius: 8px;
+}
+.btn-brown:hover {
+  background-color: #6d4c41;
+  color: white;
+}
+.btn-outline-navy {
+  border: 1px solid #1a3761;
+  color: #1a3761;
+}
+
+.x-small {
+  font-size: 11px;
+}
+.italic {
+  font-style: italic;
+}
+
+.custom-pills .nav-link {
+  color: #6c757d;
+  background: white;
+  font-weight: 500;
+  border-radius: 10px;
+}
+
+.custom-pills .nav-link.active {
+  background-color: white !important;
+  color: #1a3761 !important;
+  border: 1px solid #1a3761 !important;
+}
+
+.booking-card-horizontal img {
+  border-radius: 15px 0 0 15px;
+}
+
+.avatar-group img {
+  margin-left: -10px;
+  transition: transform 0.2s;
+}
+
+.border-dashed {
+  border: 2px dashed #dee2e6 !important;
+}
+
+.object-fit-cover {
+  object-fit: cover;
+}

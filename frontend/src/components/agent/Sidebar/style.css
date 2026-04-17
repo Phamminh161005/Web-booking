@@ -1,0 +1,177 @@
+/* Sidebar Container */
+.admin-sidebar {
+  /* 1. Thiết lập kích thước cố định */
+  width: 260px;
+  min-width: 260px; /* Đảm bảo không bị co lại khi màn hình nhỏ */
+  height: 100vh; /* Luôn cao bằng 100% chiều cao màn hình */
+
+  /* 2. Cố định vị trí */
+  position: sticky;
+  top: 0;
+  left: 0;
+
+  /* 3. Xử lý khi menu quá dài */
+  display: flex;
+  flex-direction: column;
+  overflow-y: hidden; /* Ẩn thanh cuộn tổng của sidebar */
+
+  background: #1e293b;
+  z-index: 1000;
+}
+
+/* Phần nội dung menu bên trong có thể cuộn nếu quá dài */
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto; /* Chỉ cho phép cuộn ở phần danh sách menu */
+  padding: 20px 15px;
+}
+
+/* Tùy chỉnh thanh cuộn cho đẹp (Webkit) */
+.sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+.admin-sidebar {
+  width: 260px;
+  height: 100vh;
+  background: #1e293b; /* Màu tối sang trọng */
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/* Header & Logo */
+.sidebar-header {
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo-icon {
+  width: 35px;
+  height: 35px;
+  background: #3b82f6;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.logo-text span {
+  display: block;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.logo-text small {
+  font-size: 10px;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+/* Menu Navigation */
+.sidebar-nav {
+  flex: 1;
+  padding: 20px 15px;
+  overflow-y: auto;
+}
+
+.menu-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 10px;
+  padding-left: 10px;
+}
+
+.menu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menu-list li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  color: #94a3b8;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.3s;
+  margin-bottom: 4px;
+}
+
+.menu-list li:hover a,
+.menu-list li.active a {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
+}
+
+.menu-list li.active a {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
+/* Footer & Logout */
+.sidebar-footer {
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.user-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.user-link {
+  font-size: 11px;
+  color: #94a3b8;
+  text-decoration: none;
+}
+
+.logout-btn {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.logout-btn:hover {
+  background: #ef4444;
+  color: white;
+}

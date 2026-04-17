@@ -1,0 +1,42 @@
+.tour-filter {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+}
+
+.tour-filter h5 {
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.tour-filter label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.tour-filter .form-select {
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.tour-performance {
+  background: #3f5f8f;
+  color: white;
+  padding: 20px;
+  border-radius: 16px;
+  margin-top: 20px;
+}
+
+.tour-performance p {
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.tour-performance h3 {
+  font-weight: 700;
+}
+
+.tour-performance small {
+  opacity: 0.8;
+}

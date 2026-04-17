@@ -1,0 +1,45 @@
+.admin-header {
+  background: white;
+  padding: 15px 25px;
+  border-bottom: 1px solid #e5e7eb;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* left */
+
+.header-left h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.header-left p {
+  margin: 0;
+  font-size: 13px;
+  color: gray;
+}
+
+/* right */
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background: #f3f4f6;
+  padding: 8px 12px;
+  border-radius: 10px;
+  gap: 10px;
+  width: 280px;
+}
+
+.search-box i {
+  color: gray;
+}
+
+.search-box input {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+}

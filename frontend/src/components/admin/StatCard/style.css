@@ -1,0 +1,29 @@
+.stat-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  position: relative;
+}
+
+.stat-card .percent {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  background: #e6f4ea;
+  color: #1e7e34;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.stat-card .title {
+  color: gray;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.stat-card .value {
+  font-weight: 600;
+  margin-top: 5px;
+}

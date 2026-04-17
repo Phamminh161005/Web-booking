@@ -1,0 +1,104 @@
+.tour-admin-container {
+  padding: 20px 30px;
+  background-color: #f8fafc;
+  min-height: 100vh;
+}
+
+.text-navy {
+  color: #1e293b;
+}
+
+.text-overline {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 1px;
+  display: block;
+  margin-bottom: 5px;
+}
+
+/* Button Tạo mới */
+.btn-create-tour {
+  background-color: #4777a8; /* Màu xanh đậm giống ảnh */
+  color: white;
+  padding: 12px 25px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.3s;
+  box-shadow: 0 4px 15px rgba(71, 119, 168, 0.3);
+}
+
+.btn-create-tour:hover {
+  background-color: #355d85;
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* Performance Card */
+.performance-card {
+  background: linear-gradient(135deg, #426792 0%, #2a4a6e 100%);
+  border: none;
+}
+
+.bg-star-icon {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  font-size: 100px;
+  color: rgba(255, 255, 255, 0.1);
+  transform: rotate(-15deg);
+}
+
+/* Table Container */
+.table-container-main {
+  background: #ffffff;
+  min-height: 600px;
+}
+
+/* Phân trang (Pagination) */
+.custom-pagination {
+  display: flex;
+  list-style: none;
+  gap: 10px;
+  padding: 0;
+}
+
+.page-item {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 10px;
+  color: #64748b;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.page-item:hover {
+  background: #f1f5f9;
+}
+
+.page-item.active {
+  background: #426792;
+  color: white;
+  box-shadow: 0 4px 10px rgba(66, 103, 146, 0.3);
+}
+
+/* Animation */
+.animate-fade-in {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

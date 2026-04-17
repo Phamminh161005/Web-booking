@@ -1,0 +1,33 @@
+.tour-table {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+}
+
+.tour-table table {
+  margin: 0;
+}
+
+.tour-table thead th {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.tour-table tbody td {
+  vertical-align: middle;
+  padding: 18px 10px;
+}
+
+.tour-table .badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+
+.tour-table svg {
+  cursor: pointer;
+}
+
+.tour-table svg:hover {
+  color: #3b5bfd;
+}
