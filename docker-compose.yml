@@ -4,23 +4,23 @@ services:
   # 1. Database PostgreSQL
   postgres:
     image: postgres:15-alpine
-    container_name: booking_postgres
+    container_name: booking_postgres_new # Đã đổi tên
     ports:
-      - "5432:5432"
+      - "5433:5432" # Đã đổi port ra ngoài thành 5433
     environment:
       POSTGRES_USER: user
       POSTGRES_PASSWORD: password
       POSTGRES_DB: booking_tour_db
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data_new:/var/lib/postgresql/data # Đã đổi tên volume
     restart: always
 
   # 2. Trang quản lý Database (pgAdmin)
   pgadmin:
     image: dpage/pgadmin4
-    container_name: booking_pgadmin
+    container_name: booking_pgadmin_new # Đã đổi tên
     ports:
-      - "5050:80"
+      - "5051:80" # Đã đổi port ra ngoài thành 5051
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
       PGADMIN_DEFAULT_PASSWORD: admin
@@ -31,10 +31,10 @@ services:
   # 3. Redis (Cache)
   redis:
     image: redis:alpine
-    container_name: booking_redis
+    container_name: booking_redis_new # Đã đổi tên
     ports:
-      - "6379:6379"
+      - "6380:6379" # Đã đổi port ra ngoài thành 6380
     restart: always
 
 volumes:
-  postgres_data:
+  postgres_data_new: # Đã đổi tên volume
